@@ -15,6 +15,8 @@ Connect's length limit.
 | Description | `description.txt` | 4000 |
 | What's New | `whats_new.txt` | 4000 |
 | App Review notes | `review_notes.txt` | 4000 |
+| TestFlight beta description | `beta_description.txt` | 4000 |
+| TestFlight What to Test | `what_to_test.txt` | 4000 |
 
 Keywords leave out the words already in the name and subtitle, which App Store search uses anyway.
 
@@ -31,7 +33,8 @@ Keywords leave out the words already in the name and subtitle, which App Store s
 | Export compliance | No non-exempt encryption (`ITSAppUsesNonExemptEncryption` is `NO`). |
 | Copyright | 2026 Furey Labs |
 | Privacy policy URL | Where you host `docs/PRIVACY.md` (see the release checklist in `ROADMAP.md`). |
-| Support URL | A page with the support address, `jcfurey@furey-labs.com`. |
+| Support URL | The published version of `docs/SUPPORT.md`, with the support address `jcfurey@furey-labs.com`. |
+| TestFlight feedback email | `jcfurey@furey-labs.com` |
 
 ## App Privacy
 

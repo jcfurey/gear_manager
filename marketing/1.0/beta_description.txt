@@ -1,0 +1,3 @@
+Shutter Manager helps you keep track of camera gear and plan shoots on iPhone and iPad. Start an inventory from photos, pack a kit, check golden hour, meter a scene or log a roll of film. No app sign-in or purchase is required.
+
+Please use sample records while testing. Send feedback through TestFlight and remove private information from any screenshots.

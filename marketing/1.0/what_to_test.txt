@@ -1,0 +1,9 @@
+Try these on iPhone and iPad with a few sample items.
+
+• In an empty Inventory, choose Add Gear from Photos. Select original photos taken with different cameras or lenses. Turn off one item and save. Check that only the selected items appear.
+• In Tools, pick a place in Sun & Moon and open Milky Way. Check that both show the same place. Quit and reopen the app. An unsaved place should be gone. Try again with a saved place.
+• Add a camera with a long model name and log a roll of film. Check the labels at a larger text size.
+• In Settings, check iCloud Sync on both devices. Add a sample item and see whether it appears on the other device. Report the status each device shows.
+• Try the camera light meter, a timer on the Lock Screen and a Library export. Keep a separate export of any real data. Restoring a backup replaces the current library.
+
+Send feedback through TestFlight. Include the device, what you did and what happened. Please hide serial numbers, client names and locations in screenshots.

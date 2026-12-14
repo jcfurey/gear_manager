@@ -3,6 +3,7 @@ Shutter Manager keeps your camera gear in order and puts the field tools photogr
 YOUR GEAR
 • Bodies, lenses, lighting, filters, support, memory cards, drones and more, with photos, serial numbers, specs and values
 • Fill in a camera's or lens's details from a photo it took, or scan a barcode
+• Start your inventory from a batch of photos and choose which cameras and lenses to add
 • Shutter counts charted against the rated life, sensor-cleaning reminders and a maintenance log
 • Gear lent out or borrowed, with due dates and reminders
 • Purchase price and current value, with searches on used-gear sites when it's time to sell
@@ -22,6 +23,7 @@ LIGHT METER
 SUN, MOON AND MILKY WAY
 • Golden and blue hours, twilight, and where the sun and moon rise and set, on a map
 • Moon phases, and dark, moonless nights with the Milky Way's core up
+• Optional cloud forecasts from Apple Weather
 • Any place: where you are, a saved place or a point on the map, in that place's own time zone
 
 SHOOTS
@@ -33,6 +35,7 @@ SHOOTS
 PRIVATE BY DESIGN
 • No account, no ads, no analytics, no tracking
 • Syncs between your devices through your own private iCloud; the developer runs no servers
-• Export to JSON, CSV or PDF, keep backups on your device, and restore when you need to
+• Export your library with photos as a ZIP, your records as JSON or a gear list as CSV or PDF
+• Keep backups on your device and restore when you need to
 
 Every feature is free. If Shutter Manager helps you, there's a tip jar in Settings.

@@ -315,6 +315,8 @@ STORE_TEXT_LIMITS = {
     "description.txt": 4000,
     "whats_new.txt": 4000,
     "review_notes.txt": 4000,
+    "beta_description.txt": 4000,
+    "what_to_test.txt": 4000,
 }
 
 

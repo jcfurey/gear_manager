@@ -1,5 +1,7 @@
 Shutter Manager is free to use and requires no app account or sign-in.
 
+On first launch, choose Inventory > Add Gear from Photos and select an original photo with camera metadata. Review what the app identifies and tap Save to add the selected items. You can also add gear by hand with the + button.
+
 The camera scans product barcodes (Inventory > + > Scan Barcode) and powers the Light Meter tab. The app processes frames on the device and never stores or sends them. Without a camera, choose "By Hand" in the Light Meter tab to type a reading.
 
 Tap "Use My Location" in Tools > Sun & Moon, Tools > Milky Way or a shoot's place picker to request location access while the app is open. You can also pick a point on the map or type coordinates. Unsaved places stay in memory. Saved places and shoot locations sync with your library in your private iCloud database.
