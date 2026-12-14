@@ -5,6 +5,7 @@
 //  The schema builds, photos lose their location, and marketplace links are well formed.
 //
 
+import CoreData
 import Foundation
 import ImageIO
 import SwiftData
@@ -21,6 +22,28 @@ struct PlatformTests {
                           "ShotListTemplateItem", "FilmRoll"])
         let container = try TestSupport.makeContainer()
         #expect(container.schema.entities.count == AppSchema.models.count)
+    }
+
+    /// Validate the same SwiftData bridge used by CloudKitSchemaInitializer without contacting iCloud.
+    @Test func generatedCloudKitModel() throws {
+        let model = try #require(NSManagedObjectModel.makeManagedObjectModel(for: AppSchema.models))
+        #expect(Set(model.entitiesByName.keys) == Set(AppSchema.models.map { String(describing: $0) }))
+        var externalPhotos = Set<String>()
+        for (name, entity) in model.entitiesByName {
+            #expect(entity.uniquenessConstraints.isEmpty, "\(name) has a uniqueness constraint")
+            for (key, field) in entity.attributesByName where !field.isTransient {
+                #expect(field.isOptional || field.defaultValue != nil, "\(name).\(key) needs a default")
+                if field.allowsExternalBinaryDataStorage {
+                    externalPhotos.insert("\(name).\(key)")
+                }
+            }
+            for (key, relationship) in entity.relationshipsByName {
+                #expect(relationship.isOptional, "\(name).\(key) must be optional")
+                #expect(relationship.inverseRelationship != nil, "\(name).\(key) needs an inverse")
+                #expect(relationship.deleteRule != .denyDeleteRule, "\(name).\(key) uses the deny delete rule")
+            }
+        }
+        #expect(externalPhotos == ["GearPhoto.imageData", "MaintenanceRecord.photoData"])
     }
 
     @Test func deletingGearDeletesItsChildren() throws {
