@@ -24,7 +24,7 @@
     "limit": 4000
   },
   "review_notes": {
-    "characters": 1640,
+    "characters": 1927,
     "limit": 4000
   },
   "beta_description": {
@@ -32,7 +32,7 @@
     "limit": 4000
   },
   "what_to_test": {
-    "characters": 1008,
+    "characters": 1843,
     "limit": 4000
   }
 }

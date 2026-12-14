@@ -1,9 +1,13 @@
-Try these on iPhone and iPad with a few sample items.
+Install 1.0.0 (2) on both your iPhone and iPad before testing. Use sample gear and photos.
 
+• In Inventory > + > Scan Barcode, scan a retail UPC or EAN. Check that the number stays on screen until you choose. Try Use This Code offline, then scan again and try Look Up Product. Only lookup sends the number to UPCitemdb. Product photos load separately when you tap Load Product Photo.
+• Check that the product scanner ignores a QR label. Open the same label with Scan a Label. Try Enter Manually with camera access off.
 • In an empty Inventory, choose Add Gear from Photos. Select original photos taken with different cameras or lenses. Turn off one item and save. Check that only the selected items appear.
 • In Tools, pick a place in Sun & Moon and open Milky Way. Check that both show the same place. Quit and reopen the app. An unsaved place should be gone. Try again with a saved place.
 • Add a camera with a long model name and log a roll of film. Check the labels at a larger text size.
-• In Settings, check iCloud Sync on both devices. Add a sample item and see whether it appears on the other device. Report the status each device shows.
+• In Settings, check iCloud Sync on both devices using the same Apple Account. Add a sample item with a photo on one device. When it appears on the other, edit the name and check that the edit syncs back.
+• Choose a place in Sun & Moon. Turn on Cloud Forecast and check the forecast and Apple Weather attribution. Turn it off again.
+• In Settings > Tip Jar, check that all three tips have prices. If you try one, confirm that the Apple purchase sheet shows a sandbox test before continuing. All features work without a tip.
 • Try the camera light meter, a timer on the Lock Screen and a Library export. Keep a separate export of any real data. Restoring a backup replaces the current library.
 
 Send feedback through TestFlight. Include the device, what you did and what happened. Please hide serial numbers, client names and locations in screenshots.

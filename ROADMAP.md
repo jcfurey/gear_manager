@@ -5,10 +5,10 @@ Manager. This is the product plan. Keep it current so later sessions can pick up
 working tree. [docs/PROGRESS.md](docs/PROGRESS.md) records where each milestone stands and what
 changed from this plan.
 
-> **Stack (same as Axe Manager):** SwiftUI + SwiftData + CloudKit private sync, iOS 18.6+, iPhone
-> and iPad, Xcode 26, Swift 5 language mode, Apple frameworks only. **Zero external dependencies,
-> no backend, "Data Not Collected."** Any feature that breaks those (a server, a third-party SDK,
-> data collection) is a deliberate architectural decision, not a quick win.
+> The app uses SwiftUI, SwiftData and private CloudKit sync on iOS and iPadOS 18.6 and later.
+> It uses Apple frameworks and Swift 5 language mode. The developer runs no backend.
+> The optional product lookup and image downloads require a separate review of third-party
+> practices before the App Privacy label can be completed.
 
 ---
 
@@ -45,11 +45,12 @@ changed from this plan.
 - Shared UI and utilities: everything in `Views/Shared/`, `AppColors`, `ResponsiveDesign`,
   `AnimationUtilities`, `AccessibilityUtilities`, `CurrencyFormatter`, `DateFormatters`,
   `MeasurementInput`, `Decimal+Extensions`, `String+Extensions`, `HapticFeedbackManager`.
-- Barcode: `BarcodeScannerService`, `BarcodeScannerView`, `UPCLookupService`, `ProductInfoView`.
 - Collection value: the collection overview card.
 - Tip Jar: `TipJarStore`, `TipJarView`, with new product IDs `jcameronfurey.shuttermanager.tip.*`.
 
 **Adapt**
+- The product scanner reads UPC and EAN codes. Only **Look Up Product** sends a number
+  to UPCitemdb. QR label scanning is local. Downloading a photo is a separate choice.
 - `GearItem`: drop the guitar fields, add camera fields (see Data model).
 - `GearValuationService`: an item's value is its current value, else its purchase price (the
   price-history step in between goes).
@@ -292,8 +293,7 @@ checklist below is what's left.
 
 - Tip Jar products, About, privacy policy, app icon, screenshots and App Store text.
 - Accessibility pass, UI tests for the main flows, release notes.
-- CloudKit Production schema deployment and acceptance on your devices: yours to do, in the
-  release checklist below.
+- The release checklist tracks CloudKit setup and acceptance on your devices.
 
 ---
 
@@ -309,68 +309,87 @@ for TestFlight and submitting a version for App Review are separate steps.
   Background Modes → Remote notifications.
 - [x] Sign and embed `jcameronfurey.shuttermanager.widgets` with the same version and build
   number as the app. The extension passed the archive check and Apple's validation.
-- [ ] WeatherKit, for the cloud forecast. The entitlement is already in
-  `ShutterManager.entitlements`; the App ID has to allow it too:
-  - in Xcode, the `ShutterManager` target → Signing & Capabilities should list WeatherKit (add it
-    with **+ Capability** if it doesn't);
-  - at developer.apple.com → Certificates, Identifiers & Profiles → Identifiers →
-    `jcameronfurey.shuttermanager`, check WeatherKit is ticked under **Capabilities**, and under
-    **App Services** if that tab lists it, and save.
-
-  Until it is, every forecast fails and the app says it couldn't be loaded. A change there can
-  take a while to reach Apple's servers.
+- [x] Enable [WeatherKit](https://developer.apple.com/help/account/services/weatherkit/) under
+  both **Capabilities** and **App Services**. A signed check with the app's own provider
+  received an hourly forecast and attribution from Apple Weather for the sample location.
 
 **2. CloudKit schema**
-- [ ] Run a Debug build from Xcode once, on a device signed in to iCloud, with the launch argument
-  `-initializeCloudKitSchema`. It creates the Development schema from an empty temporary store,
-  without touching your library.
-- [ ] In CloudKit Console, check the Development schema has a record type for each of the 15
-  models in `Utilities/AppSchema.swift` (named `CD_GearItem`, `CD_Shoot` and so on).
-- [ ] Deploy the schema to Production. TestFlight and App Store builds use Production, so they
-  can't sync until this is done.
+- [x] Initialize Development with `CloudKitSchemaInitializer` and an empty temporary store.
+  The signed Mac check used the same model versions as iOS. On a development device,
+  the Debug launch argument `-initializeCloudKitSchema` invokes this initializer.
+- [x] Compare the Development export with all 15 models in `Utilities/AppSchema.swift`.
+  The 144 attributes, 12 relationship pairs and both photo asset fields match.
+- [x] Remove all 48 public database grants on the 15 app types and `CDMR`. Preserve the
+  existing `Users` permissions. Deploy to Production with zero role changes.
+- [x] Verify identical Development and Production exports, including all 473 indexes.
+  For future migrations, check new types for default public permissions before deployment.
 
 **3. App Store Connect**
 - [x] Create [Shutter Manager in App Store Connect](https://appstoreconnect.apple.com/apps/6846948156)
   with the bundle ID and SKU `jcameronfurey.shuttermanager` and English (U.S.) as its primary language.
-- [ ] Sign the Paid Applications agreement (banking and tax); tips can't be sold without it.
-- [ ] Create the three tips and fill in the app's information, age rating, App Privacy ("Data Not
-  Collected"), pricing and text, all as `marketing/1.0/APP_STORE.md` sets out.
+- [x] Save the English name, subtitle, categories, description, promotional text, keywords,
+  copyright, review contact and notes. Apple calculated a 4+ rating with regional equivalents.
+- [x] Create Small, Medium and Large Tip as consumables. Set the US price schedules to $0.99,
+  $2.99 and $4.99. Add the English localizations, review notes and private Tip Jar screenshot.
+- [x] Verify that Apple lists the Free Apps and Paid Apps agreements as Active.
+- [x] Set the app to free with a US base price of $0.00. Select all 175 countries or regions
+  for the app and for each of the three optional tips.
+- [ ] Confirm content rights, including product details and images returned by barcode lookup.
+- [ ] Confirm third-party retention and complete the App Privacy label. See the
+  [release guide](marketing/1.0/APP_STORE.md#app-privacy).
 
 **4. Web pages**
-- [ ] Host `docs/PRIVACY.md` (GitHub Pages or your own site) and enter its URL as the privacy
-  policy URL.
-- [ ] Host `docs/SUPPORT.md` with `jcfurey@furey-labs.com` and enter its URL as the support URL.
+- [x] Publish the [policy](https://jcfurey.github.io/shutter-manager-site/privacy.html) and
+  save its URL under App Privacy.
+- [x] Publish [support](https://jcfurey.github.io/shutter-manager-site/support.html) and the
+  [app page](https://jcfurey.github.io/shutter-manager-site/index.html). Save both URLs on
+  the draft.
 
 **5. Screenshots**
-- [x] Capture the iPhone and iPad sets using the release screenshot tests. The capture process
-  and CI options are in `marketing/README.md`.
-- [ ] Add both screenshot sets to the version in App Store Connect.
+- [x] Capture ten screens each for the 6.3" and 6.9" iPhones and 13" iPad. Generate the
+  [store galleries and offline preview](marketing/README.md).
+- [x] Upload the header, search results art and all three galleries. Verify all ten filenames
+  in order for each size after reloading Media Manager.
 
 **6. TestFlight build**
 - [x] Archive, validate and upload build 1 with Xcode.
-- [ ] Confirm the build is available to the internal tester in TestFlight.
-- [ ] Install it from TestFlight on your iPhone and iPad.
+- [x] Assign build 1 to the **Personal Devices** internal group, invite the account holder and
+  confirm TestFlight reports Testing.
+- [x] Confirm TestFlight reports the invited account installed build 1.
+- [x] Archive 1.0.0 (2). Verify app and widget signatures, Production CloudKit, push
+  notifications, WeatherKit and the privacy manifest. Validate and upload with Xcode.
+- [x] Save the updated testing notes and add build 2 to **Personal Devices**. Both builds
+  show Testing. Build 1 remains available and uses the earlier automatic lookup behavior.
+- [ ] Confirm installation of 1.0.0 (2) on both iPhone and iPad. Use build 2 for scanner tests.
 
 **7. Acceptance on your devices**
-- [ ] Add gear with a photo; fill a body and a lens from photos they took; scan a barcode.
-- [ ] Sync: add, edit and delete gear and a shoot on one device and see it on the other.
-- [ ] Light meter: compare with your camera's meter or a handheld meter, then set the
-  calibration.
-- [ ] Sky: "Use My Location", and sunrise and sunset against a source you trust.
-- [ ] Cloud forecast: turn it on in the sun and moon planner and compare a few hours with the
-  Weather app; check the Apple Weather mark reads in light and dark mode and its link opens;
-  turn it off in Settings and see the forecast go.
-- [ ] Notifications: a gear reminder, a bulb timer with the app in the background, a development
-  run, and a golden-hour heads-up.
-- [ ] Tip Jar: buy a tip (TestFlight purchases are free).
-- [ ] Backups: back up and restore; export a library file and import it on the other device.
+- [ ] Add gear with a photo. Fill a body and lens from photos they took.
+- [ ] Scan a UPC or EAN in **Inventory → + → Scan Barcode**. Try **Use This Code** offline,
+  check the number, then try **Look Up Product** online. Check the separate photo option
+  if offered. Verify the product scanner ignores QR labels and **Scan a Label** opens them.
+- [ ] Use the same iCloud account on both devices. Add a sample body with a photo and a shoot
+  on one device. Check that they appear on the other. Edit them there and check that the
+  changes arrive on the first device. Delete only the sample records and check both devices.
+- [ ] Compare the light meter with your camera or a handheld meter, then set the calibration.
+- [ ] Check "Use My Location" and compare sunrise and sunset with a source you trust.
+- [ ] Turn on the forecast in Sun & Moon and compare a few hours with the Weather app.
+  Check the Apple Weather mark in light and dark mode and open its link. Turn the forecast
+  off in Settings and check that it disappears.
+- [ ] Try a gear reminder, a bulb timer in the background, a development run and a golden-hour alert.
+- [ ] In TestFlight, check all three Tip Jar prices, cancel one purchase, then test each
+  tip in Apple's sandbox. Confirm the thank-you and that every feature stays available.
+- [ ] Use a sample library to test backups and restores. Restoring replaces the current library.
+  Keep an independent export of any real gear. Try importing a sample export on the other device.
   With a few hundred photos in the library, watch memory in Xcode while a backup is made and
   restored, and unzip the file on a Mac to see the photos inside.
 - [ ] Turn on VoiceOver and the largest text size, and go through each tab.
-- [ ] The dark and tinted icons on the Home Screen.
+- [ ] Check the dark and tinted icons on the Home Screen.
 
-**8. Submit**
-- [ ] Choose the build, attach the three tips, paste the review notes, and submit for review.
+**8. Public review**
+- [x] Replace build 1 with build 2 and update the review notes for 1.0.0. After reloading,
+  the draft shows build 2, manual release and Prepare for Submission.
+- [ ] After device acceptance and a release decision, attach the three tips to a future review.
+- [ ] Submit for public App Review when authorized.
 
 ---
 

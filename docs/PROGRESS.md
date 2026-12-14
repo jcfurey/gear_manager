@@ -16,6 +16,8 @@ is still to check on a device. Add a section when a milestone finishes.
 | After 1.0 — round 4: the cloud forecast | Merged 2026-11-11 in #2 |
 | After 1.0 — round 5: the package format | Merged 2026-11-11 in #2 |
 | Restore, sky planners and first use | Updated 2026-12-13 on `main` |
+| 1.0.0 (1) | Initial internal TestFlight build |
+| 1.0.0 (2) | Internal TestFlight and public draft, updated 2026-12-14. No public submission. |
 
 ---
 
@@ -37,18 +39,74 @@ is still to check on a device. Add a section when a milestone finishes.
   available to VoiceOver even in a list grouped by status.
 - The app includes a privacy manifest for device preferences and file metadata. An app-hosted
   test checks the required reasons in the built bundle.
+- In build 2, the product scanner accepts only UPC and EAN results. The separate QR scanner
+  handles labels locally. **Use This Code** and manual entry copy a number to the draft.
+  **Look Up Product** sends a validated number to UPCitemdb and refuses redirects.
+  **Load Product Photo** shows the host before downloading an image.
 
 ### Verification
 
-- Xcode 27.2 passed 412 unit tests, seven targeted iPhone UI tests and four targeted iPad UI
-  tests. The standalone Foundation suite passed all 173 tests. Those overlap the app suite.
+- Xcode 27.2 passed 419 unit tests in 53 suites on both iPhone and iPad, including checks of the generated
+  Core Data model, inverse relationships, photo fields and barcode handling. The standalone
+  Foundation suite passed all 173 tests. Those overlap the app suite.
+- Seven focused iPhone UI tests and all 29 existing iPad UI tests passed locally.
+  [CI on the artwork commit](https://github.com/jcfurey/gear_manager/actions/runs/49214998233)
+  logged 29 passing UI tests on each device. The first iPad job hit its 45-minute limit
+  after the tests finished. Its rerun passed and the workflow finished successfully.
+  The local workflow now allows 60 minutes, with the same per-test limit.
+- With build 2, the three new barcode UI tests, two QR label tests and light meter test
+  passed on both simulators. The iPhone passed the inventory accessibility audit and
+  three inventory tests covering adding, lending, editing, cancelling and validation.
+  The scanner tests use a fixed retail scan and a local response. Test the camera and
+  live lookup separately on a device.
 - A local check compared 1,132 night intervals across 283 clock changes in 144 time zones
   in 2026. Each began and ended at the expected local noon.
-- The release screenshot tests produced eight native-size screenshots for each device class.
-  The local StoreKit configuration supplied the three prices for a separate Tip Jar capture.
-- Xcode archived 1.0.0 (1) with the widget, and Apple validated and accepted the upload.
-  The public version remains a draft. See the [release checklist](../ROADMAP.md#release-checklist)
-  for the remaining checks on devices and in App Store Connect.
+- The release screenshot tests passed on iPhone 17, iPhone 18 Pro Max and iPad Pro 13-inch
+  (M5). Each set contains ten full-resolution screens from a fictional library. The local
+  StoreKit configuration supplied the three prices for a separate Tip Jar capture.
+- Xcode archived both builds with the widget. Apple validated and accepted both uploads.
+  The 1.0.0 (2) distribution export passed app and widget signature checks with Production
+  iCloud, production push notifications and WeatherKit. The archive and export excluded
+  the scanner fixture, screenshot arguments, sample artwork and local StoreKit configuration.
+
+### Store draft and TestFlight
+
+- Both builds show **Testing** in **Personal Devices**. Build 1 remains available. Use
+  1.0.0 (2) for all scanner testing. TestFlight retained the updated What to Test notes.
+- Build 2 replaced build 1 in the public draft. The English listing and private contact
+  stayed unchanged. The saved review notes describe the optional lookup and photo download.
+  The version remains in Prepare for Submission with manual release selected.
+- The [artwork scripts](../marketing/README.md) render the camera, a header, search artwork
+  and three ten-image galleries. Each editable layout embeds its original capture by checksum.
+  WebKit decoded all images and exercised the gallery controls at five viewport sizes.
+- The [support site](https://jcfurey.github.io/shutter-manager-site/) hosts the policy and help
+  pages separately from the app source. The draft and TestFlight use the live URLs.
+  The barcode FAQ and privacy text match build 2. All five public files matched the tested
+  site after deployment, and WebKit checked the three pages at four screen widths.
+- The app is free. All 175 storefronts are selected for it and the three draft consumables.
+  Each tip has its own review notes, screenshot and English localization. The US prices
+  match `ShutterManager.storekit`. The app and tips remain unsubmitted.
+
+### Service checks
+
+- The app ID has WeatherKit enabled under both Capabilities and App Services. The signed
+  Mac check used the build's forecast provider and the sample location at Mesa Arch.
+  Apple Weather returned 226 hourly entries and attribution URLs for both appearances.
+  The store produced a two-hour summary, reused the same forecast and cleared it when disabled.
+- The development-signed schema initializer ran on the Mac with an isolated temporary store.
+  The iOS and Mac model version hashes matched for all 15 types. Core Data returned error
+  134060 on the first call. The second completed successfully. Apple's two Development
+  exports matched byte for byte, including 260 generated fields across the app types and
+  `CDMR`. The existing `Users` definition was unchanged.
+- Removed the 48 public read, create and write grants in Development. The next export
+  matched the original with just those grants removed. Apple previewed 16 new types, 473
+  indexes and no role changes for Production. After deployment, the Development and
+  Production exports were identical (SHA-256
+  `bce878d7e3017c71a97d6b63cd0e58ff4a2233ad3b3f2ef0d0502ff4970cac0c`).
+  The only remaining public grants were the original two on `Users`. Verify private
+  sync with a sample record and photo on two physical devices.
+- See the [release checklist](../ROADMAP.md#release-checklist) for production status,
+  device tests, third-party content rights and the privacy label.
 
 ---
 
@@ -206,8 +264,7 @@ so no real forecast has been fetched yet: that's in the device list below.
   app can't fetch when it fires.
 
 ### Still to check on a device
-- **The capability:** WeatherKit on the App ID (release checklist, step 1). Until then every
-  forecast fails; CI can't sign for it, so no test has seen a real forecast.
+- **The capability** is now enabled. See the [service checks](#service-checks) above.
 - **The numbers:** a few hours against the Weather app. WeatherKit's cover is read as a share
   from 0 to 1, by height too; a value the wrong way round would show as 0% or 100% everywhere.
 - **The mark:** Apple's image loads and reads in light and dark mode, and the link opens.

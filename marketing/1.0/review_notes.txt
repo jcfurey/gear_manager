@@ -2,7 +2,9 @@ Shutter Manager is free to use and requires no app account or sign-in.
 
 On first launch, choose Inventory > Add Gear from Photos and select an original photo with camera metadata. Review what the app identifies and tap Save to add the selected items. You can also add gear by hand with the + button.
 
-The camera scans product barcodes (Inventory > + > Scan Barcode) and powers the Light Meter tab. The app processes frames on the device and never stores or sends them. Without a camera, choose "By Hand" in the Light Meter tab to type a reading.
+The camera scans product barcodes and QR labels and powers the Light Meter tab. The app processes frames on the device and never stores or sends them. Without a camera, choose "By Hand" in the Light Meter tab to type a reading.
+
+In Inventory > + > Scan Barcode, scan a UPC or EAN. "Use This Code" copies the number to the draft without a lookup. "Enter Manually" works without camera access. Only "Look Up Product" sends the displayed number to UPCitemdb. A separate "Load Product Photo" button downloads an optional photo from the host shown. The QR label scanner checks IDs against the user's own library on the device.
 
 Tap "Use My Location" in Tools > Sun & Moon, Tools > Milky Way or a shoot's place picker to request location access while the app is open. You can also pick a point on the map or type coordinates. Unsaved places stay in memory. Saved places and shoot locations sync with your library in your private iCloud database.
 
@@ -10,6 +12,6 @@ Cloud forecasts are off by default. Choose a place in Tools > Sun & Moon and tur
 
 The app asks for notification access when you turn on Gear Reminders in Settings, start an exposure or development timer, or save a shoot with a golden-hour heads-up.
 
-Barcode lookup sends the barcode number to UPCitemdb (upcitemdb.com) to find the product. Map searches and selected points go to Apple Maps for place names. Marketplace searches open in the browser.
+Map searches and selected points go to Apple Maps for place names. Marketplace searches open in the browser.
 
 Settings > Tip Jar offers three consumable tips (Small, Medium and Large Tip). Every feature is available without a purchase.

@@ -1,8 +1,8 @@
 # Shutter Manager
 
 A camera-gear manager with field tools for photographers, for iPhone and iPad. It's free, with an
-optional Tip Jar and no paid tier. Version 1.0 is ready for the App Store, apart from the steps
-only the owner can do (see the release checklist in the [roadmap](ROADMAP.md)).
+optional Tip Jar and no paid tier. Version 1.0.0 is in internal TestFlight testing. The public
+version is still a draft. See the [release checklist](ROADMAP.md#release-checklist).
 
 - **Platform:** iOS 18.6 or later; Xcode 26; Swift 5 language mode
 - **Architecture:** SwiftUI, SwiftData with private CloudKit sync, and feature services; a
@@ -36,7 +36,9 @@ The five tabs are **Inventory · Tools · Light Meter · Shoots · Settings**.
   to searches on MPB, KEH, eBay, B&H and Adorama.
 - Status badges for gear that's on loan, overdue, due for cleaning, needing service, or near its
   shutter's rated life.
-- Barcode lookup, photo galleries, search, sort and category filters.
+- Scan a UPC or EAN for a gear draft. Use the number offline or tap **Look Up Product** to
+  send it to UPCitemdb. Photos from other sites load only on request. QR labels stay local.
+- Photo galleries, search, sort and category filters.
 
 **Tools**
 - **Exposure:**
@@ -98,9 +100,7 @@ The five tabs are **Inventory · Tools · Light Meter · Shoots · Settings**.
 The formulas and sources behind the tools, the light meter and the sky planners are in
 [docs/PHOTO_MATH_REFERENCES.md](docs/PHOTO_MATH_REFERENCES.md).
 
-## Added since 1.0
-
-These are built and tested, and aren't in the 1.0 App Store text or release notes yet.
+## Additional features in the first release
 
 - **A report for your insurer:** a PDF of your gear, or a chosen part of it, with serial numbers,
   purchase prices, current values and photos, grouped by category with totals. From Settings or
@@ -152,10 +152,11 @@ These are built and tested, and aren't in the 1.0 App Store text or release note
 
 ## Release material
 - [docs/RELEASE_NOTES_1.0.md](docs/RELEASE_NOTES_1.0.md): what's in 1.0, and its known limits.
-- [docs/PRIVACY.md](docs/PRIVACY.md): the privacy policy to host, written from the one the app
-  shows.
-- [marketing/](marketing/README.md): the App Store text and answers for 1.0, and how CI makes the
-  screenshots.
+- [Privacy](https://jcfurey.github.io/shutter-manager-site/privacy.html) and
+  [support](https://jcfurey.github.io/shutter-manager-site/support.html) are live. Their sources
+  are [docs/PRIVACY.md](docs/PRIVACY.md) and [docs/SUPPORT.md](docs/SUPPORT.md).
+- [Store artwork and copy](marketing/README.md) includes the capture workflow, gallery renderer
+  and offline listing preview.
 
 ## Build and test
 
