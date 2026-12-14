@@ -10,11 +10,45 @@ is still to check on a device. Add a section when a milestone finishes.
 | M3 — Light Meter and sky planning | Done (2026-10-11) |
 | M4 — Shoots | Done (2026-10-11) |
 | M5 — 1.0 release prep | Done in code (2026-10-12); the release checklist in the roadmap is the owner's |
-| After 1.0 — later candidates, round 1 | Done (2026-11-10); not merged to `main` yet |
-| After 1.0 — round 2: what the review left | Done (2026-11-10); not merged to `main` yet |
-| After 1.0 — round 3: the timers' Live Activity | Done (2026-11-10); not merged to `main` yet |
-| After 1.0 — round 4: the cloud forecast | Done (2026-11-10); not merged to `main` yet |
-| After 1.0 — round 5: the package format | Done (2026-11-11); not merged to `main` yet |
+| After 1.0 — later candidates, round 1 | Merged 2026-11-11 in #2 |
+| After 1.0 — round 2: what the review left | Merged 2026-11-11 in #2 |
+| After 1.0 — round 3: the timers' Live Activity | Merged 2026-11-11 in #2 |
+| After 1.0 — round 4: the cloud forecast | Merged 2026-11-11 in #2 |
+| After 1.0 — round 5: the package format | Merged 2026-11-11 in #2 |
+| Restore, sky planners and first use | Updated 2026-12-13 on `main` |
+
+---
+
+## Restore, sky planners and first use
+
+- Restore checks the photo index and streams the checksums of both gallery and maintenance
+  photos before replacing records or settings. A damaged backup leaves the library intact.
+  After verification, photo writes still happen in batches. If a write fails, importing the
+  same file again can fill in missing photos.
+- The sky planners share unsaved locations in memory. On launch, the app removes older
+  cached coordinates and keeps only the ID of an explicitly saved place. A saved shoot
+  still carries the location its owner chose.
+- Milky Way planning now follows 21 consecutive local dates across daylight saving changes.
+  Moon readings use the selected place's noon and midnight.
+- **Add Gear from Photos** on an empty inventory opens a review of the identified bodies
+  and lenses. Exclude unwanted items before saving. Collection and shoot usage reports keep
+  their existing matching behavior.
+- Gear names and film roll details have more room on compact screens. A roll's status stays
+  available to VoiceOver even in a list grouped by status.
+- The app includes a privacy manifest for device preferences and file metadata. An app-hosted
+  test checks the required reasons in the built bundle.
+
+### Verification
+
+- Xcode 27.2 passed 412 unit tests, seven targeted iPhone UI tests and four targeted iPad UI
+  tests. The standalone Foundation suite passed all 173 tests. Those overlap the app suite.
+- A local check compared 1,132 night intervals across 283 clock changes in 144 time zones
+  in 2026. Each began and ended at the expected local noon.
+- The release screenshot tests produced eight native-size screenshots for each device class.
+  The local StoreKit configuration supplied the three prices for a separate Tip Jar capture.
+- Xcode archived 1.0.0 (1) with the widget, and Apple validated and accepted the upload.
+  The public version remains a draft. See the [release checklist](../ROADMAP.md#release-checklist)
+  for the remaining checks on devices and in App Store Connect.
 
 ---
 

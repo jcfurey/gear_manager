@@ -10,6 +10,8 @@ analytics.
 - Photos, serial numbers, notes, purchase price and an optional current value. Marketplace
   searches on used-gear sites.
 - Fill in a camera's or lens's details from a photo it took, or scan a product barcode.
+- Start an empty inventory with Add Gear from Photos. Pick photos or a folder, review the
+  cameras and lenses they identify, then save your selection.
 - Shutter counts charted against the rated life, with a warning near the end of it. Nikon photos
   give the count straight from the file.
 - Sensor-cleaning reminders, a maintenance log, and gear lent out or borrowed with due dates.
@@ -32,7 +34,9 @@ analytics.
 ## Sun, Moon and Milky Way
 - Golden and blue hours, twilight, sunrise and sunset with their directions on a map, and moon
   phases, for any place, in that place's time zone.
-- Dark, moonless nights with the Milky Way's core up.
+- Dark, moonless hours with the Milky Way's core up for 21 consecutive local nights.
+- Both planners share your chosen location for the session. Save a place to use it again later.
+- Optional cloud forecasts from Apple Weather for the next ten days.
 - Checked against the US Naval Observatory: sunrise, sunset and twilight within a minute.
 
 ## Shoots
@@ -43,9 +47,11 @@ analytics.
 - A film roll log from loading to scanning, and how often each piece of gear gets used.
 
 ## Your data
-- Syncs through your private iCloud database. Without iCloud, everything stays on the device.
-- Export to JSON (the whole library, which imports back), CSV or PDF; automatic local backups;
-  import that merges or replaces.
+- Your library syncs through your private iCloud database. You can also keep it on this device.
+- Export a Library ZIP with photos, a JSON file of records, or a gear list in CSV or PDF.
+  Import Data merges a library file or JSON export with your existing records.
+- Keep automatic or manual backups on your device. Restore checks the records and every
+  included photo before replacing your library.
 
 ## Accessibility
 - Dynamic Type, including the accessibility sizes; VoiceOver labels throughout, with chart

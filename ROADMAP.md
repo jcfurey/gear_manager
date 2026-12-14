@@ -299,18 +299,16 @@ checklist below is what's left.
 
 ## Release checklist
 
-These steps can't be done from a cloud session, so they're yours. Code is written here and built
-and tested by CI on GitHub's macOS runners; anything that needs your Apple account, a real camera,
-GPS or iCloud happens on your Mac and devices. Work down the list in order.
+This checklist tracks Shutter Manager 1.0.0. The public version is a draft. Uploading a build
+for TestFlight and submitting a version for App Review are separate steps.
 
 **1. Apple Developer account**
-- [ ] Register the App ID `jcameronfurey.shuttermanager` and the iCloud container
+- [x] Register the App ID `jcameronfurey.shuttermanager` and the iCloud container
   `iCloud.jcameronfurey.shuttermanager`.
-- [ ] In Xcode → Signing & Capabilities, turn on iCloud (CloudKit, with that container) and
+- [x] In Xcode → Signing & Capabilities, turn on iCloud (CloudKit, with that container) and
   Background Modes → Remote notifications.
-- [ ] Open the project once and select the `ShutterManagerWidgets` target → Signing &
-  Capabilities. With automatic signing, Xcode registers its App ID,
-  `jcameronfurey.shuttermanager.widgets`, on your team. It needs no capabilities of its own.
+- [x] Sign and embed `jcameronfurey.shuttermanager.widgets` with the same version and build
+  number as the app. The extension passed the archive check and Apple's validation.
 - [ ] WeatherKit, for the cloud forecast. The entitlement is already in
   `ShutterManager.entitlements`; the App ID has to allow it too:
   - in Xcode, the `ShutterManager` target → Signing & Capabilities should list WeatherKit (add it
@@ -332,9 +330,8 @@ GPS or iCloud happens on your Mac and devices. Work down the list in order.
   can't sync until this is done.
 
 **3. App Store Connect**
-- [ ] Create the app: name "Shutter Manager", bundle ID `jcameronfurey.shuttermanager`, primary
-  language English (U.S.). If the name is taken, change `marketing/1.0/name.txt` to match the one
-  you get.
+- [x] Create [Shutter Manager in App Store Connect](https://appstoreconnect.apple.com/apps/6846948156)
+  with the bundle ID and SKU `jcameronfurey.shuttermanager` and English (U.S.) as its primary language.
 - [ ] Sign the Paid Applications agreement (banking and tax); tips can't be sold without it.
 - [ ] Create the three tips and fill in the app's information, age rating, App Privacy ("Data Not
   Collected"), pricing and text, all as `marketing/1.0/APP_STORE.md` sets out.
@@ -342,14 +339,16 @@ GPS or iCloud happens on your Mac and devices. Work down the list in order.
 **4. Web pages**
 - [ ] Host `docs/PRIVACY.md` (GitHub Pages or your own site) and enter its URL as the privacy
   policy URL.
-- [ ] Host a support page with `jcfurey@furey-labs.com` and enter it as the support URL.
+- [ ] Host `docs/SUPPORT.md` with `jcfurey@furey-labs.com` and enter its URL as the support URL.
 
 **5. Screenshots**
-- [ ] Run CI by hand with `screenshots` ticked, download the two screenshot artifacts, and upload
-  them (`marketing/README.md`).
+- [x] Capture the iPhone and iPad sets using the release screenshot tests. The capture process
+  and CI options are in `marketing/README.md`.
+- [ ] Add both screenshot sets to the version in App Store Connect.
 
 **6. TestFlight build**
-- [ ] Archive in Xcode (Product → Archive) and upload it.
+- [x] Archive, validate and upload build 1 with Xcode.
+- [ ] Confirm the build is available to the internal tester in TestFlight.
 - [ ] Install it from TestFlight on your iPhone and iPad.
 
 **7. Acceptance on your devices**

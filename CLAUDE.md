@@ -126,8 +126,8 @@ beside the app's.
   place (a switch, a tick, a step added), where tapping twice would undo or double it.
 - Under `-uiTestInMemory` the app turns UIKit animations off (Debug), so a tap can't land
   part-way through a push, a pop or a sheet.
-- Settings a UI test leaves behind stay on the simulator for the tests after it: the planners'
-  place is one, so a later test finds the sun and moon planner already showing a day.
+- Device preferences can outlive a UI test. A saved planner place ID only resolves in a
+  library containing that place, so each in-memory test can choose its own location.
 
 ### Data layer
 
@@ -209,6 +209,8 @@ Development schema. Deploying to Production is done by hand in CloudKit Console.
   (256 MB) throws `ExportError.tooLarge`.
 - **Import strategies.** The records are written through an isolated context with one final save.
   Merge skips records whose ID already exists; replace removes what the file doesn't have.
+  - Before replacing any records or settings, `DataImportService` streams and verifies the
+    package's photo checksums. A backup can be damaged after it was listed.
   - A package's photos follow that save in small lots, each saved by itself: all of them in one
     save would need all of them in memory. So a failure there leaves the records in and some
     photos out (`ImportError.photosIncomplete`), and importing the file again adds the rest.
@@ -255,7 +257,9 @@ Development schema. Deploying to Production is done by hand in CloudKit Console.
   `shuttermanager://gear/<id>`, an ID and nothing else. The scheme is in `Info.plist`;
   `AppNavigation.open(_:)` handles it and `ContentView` shows what it names. Never change the
   link's form: printed labels can't be updated.
-- **Usage from Photos** (`PhotoUsageView`, from Collection and from a shoot).
+- **Usage from Photos** (`PhotoUsageView`, from an empty inventory, Collection or a shoot).
+  - Only **Add Gear from Photos** on an empty inventory suggests adding identified models by
+    default. The user can exclude any of them, and nothing is written until Save.
   - `PhotoUsageReader` reads only metadata, from the file where the system put it
     (`PhotoMetadataReader.read(contentsOf:)`); a raw file and a JPEG of the same name are one shot.
   - `PhotoUsageMatcher` matches by serial number, then by name. A match the user chooses is
@@ -330,8 +334,9 @@ Development schema. Deploying to Production is done by hand in CloudKit Console.
     because the other screen may have taken it.
   - The light meter runs only while its tab is on screen and the app isn't in the background.
 - **Places and location.**
-  - `PlaceValue` is a place as the planners use it, saved or not. The planners keep the chosen
-    one per device as JSON; `SavedPlace` is the synced list.
+  - `PlannerPlaceSelection` shares an unsaved `PlaceValue` in memory between the planners.
+    Only a saved place ID goes into device preferences. The coordinates come from the synced
+    `SavedPlace` list. App launch discards the old JSON cache.
   - `LocationService` asks for one location, while in use, only when "Use My Location" is tapped.
   - Sky times show in the place's own time zone, not the device's.
 - **Cloud forecast** (Apple Weather, in the sky planners and on a shoot still to come).
@@ -355,6 +360,8 @@ Development schema. Deploying to Production is done by hand in CloudKit Console.
     `-uiTestCloudSample` (Debug) puts a fixed forecast in its place, and under `-uiTestInMemory`
     the switch starts off and isn't saved.
 - **Sky math.**
+  - `NightSky.upcoming` advances from noon to noon on the selected place's calendar. Local
+    days and nights can be shorter or longer than 24 hours.
   - Every event is an altitude crossing found by `SkySearch` (sample, then bisect to a second), so
     polar day and night come out as no crossing.
   - The tests compare with Meeus's worked examples and USNO's tables.

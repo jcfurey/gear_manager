@@ -27,6 +27,8 @@ The five tabs are **Inventory · Tools · Light Meter · Shoots · Settings**.
   - firmware and resolution;
   - lens details;
   - the shutter count, from Nikon bodies.
+- An empty inventory offers **Add Gear from Photos**. Choose photos, files or a folder, review
+  the cameras and lenses, then save the items you want. The photos stay where they are.
 - **Shutter-count history** with a chart against the rated shutter life.
 - **Loans and rentals:** who has the gear, when it's due back, and a reminder.
 - **Sensor-cleaning reminders**, plus a maintenance log and reminders.
@@ -50,8 +52,9 @@ The five tabs are **Inventory · Tools · Light Meter · Shoots · Settings**.
     up;
   - the cloud forecast for those hours, if you turn it on (see below);
   - astro exposure: the NPF and 500 rules from your camera's pixel pitch, and star trails.
-- **Places:** your current location, a place found by search or a tap on the map, or typed
-  coordinates. Save places to reuse them; they sync with the rest of your library.
+- The two sky planners share a place during the session. Pick your current location, search or
+  tap the map, or type coordinates. Save a place to reuse it after relaunch and sync it with the
+  rest of your library.
 - **Calculators:** time-lapse, flash guide numbers, print size and resolution.
 - **Film:**
   - long-exposure (reciprocity) correction from the makers' datasheets. There are 33 film stocks;
@@ -84,9 +87,10 @@ The five tabs are **Inventory · Tools · Light Meter · Shoots · Settings**.
 
 **Your data**
 - Private iCloud sync across your devices, with a local-only fallback.
-- Export the whole library, photos included, as one file (a zip any computer can open: the
-  records as JSON and each photo as a file), or as JSON, CSV or PDF; import by merge or replace.
-- Automatic and manual backups, with retention.
+- Choose **Library** to export records and photos together in a ZIP. JSON exports the records
+  alone. CSV and PDF list your gear. Import Data merges a file into your library.
+- Automatic and manual backups, with retention. Restoring a backup replaces your library.
+  The app checks the records and each included photo before replacing anything.
 
 **Accessibility**
 - Dynamic Type, including the accessibility sizes; VoiceOver labels throughout; dark mode.
