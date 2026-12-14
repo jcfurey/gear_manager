@@ -1,14 +1,64 @@
 @preconcurrency import SwiftUI
 @preconcurrency import AVFoundation
 
+/// Only camera results from a retail symbology can enter a product lookup.
+/// A numeric QR label, serial number or manually entered string is never a lookup key.
+struct ProductBarcode: Equatable, Sendable {
+    let digits: String
+
+    static let types: [AVMetadataObject.ObjectType] = [.ean8, .ean13, .upce]
+
+    init?(_ value: String, type: AVMetadataObject.ObjectType) {
+        // AVFoundation delivers UPC-A as EAN-13 with a leading zero. Keep that zero.
+        guard Self.types.contains(type),
+              value.utf8.count == (type == .ean13 ? 13 : 8),
+              Self.isASCIINumber(value) else { return nil }
+        digits = value
+    }
+
+    static func isValidManualCode(_ value: String) -> Bool {
+        [8, 12, 13, 14].contains(value.utf8.count) && isASCIINumber(value)
+    }
+
+    private static func isASCIINumber(_ value: String) -> Bool {
+        value.utf8.allSatisfy { (48...57).contains($0) }
+    }
+}
+
+enum BarcodeScan: Equatable, Sendable {
+    case product(ProductBarcode)
+    case label(String)
+}
+
+enum BarcodeScanMode: Sendable {
+    case product, label
+
+    var types: [AVMetadataObject.ObjectType] {
+        switch self {
+        case .product: ProductBarcode.types
+        case .label: [.qr]
+        }
+    }
+
+    func decode(_ value: String, type: AVMetadataObject.ObjectType) -> BarcodeScan? {
+        switch self {
+        case .product:
+            return ProductBarcode(value, type: type).map(BarcodeScan.product)
+        case .label:
+            return type == .qr && !value.isEmpty ? .label(value) : nil
+        }
+    }
+}
+
 @MainActor
 class BarcodeScannerService: NSObject, ObservableObject {
     @Published var isScanning = false
-    @Published var scannedCode: String?
+    @Published private(set) var result: BarcodeScan?
     @Published var scanError: String?
     @Published var hasPermission = false
     @Published var isSessionReady = false
 
+    private let mode: BarcodeScanMode
     private let capture: CaptureSessionCoordinator
     private let permissionProvider: (() async -> Bool)?
     private var startTask: Task<Void, Never>?
@@ -18,7 +68,9 @@ class BarcodeScannerService: NSObject, ObservableObject {
 
     var session: AVCaptureSession? { capture.session }
 
-    init(capture: CaptureSessionCoordinator = .shared, permissionProvider: (() async -> Bool)? = nil) {
+    init(mode: BarcodeScanMode, capture: CaptureSessionCoordinator = .shared,
+         permissionProvider: (() async -> Bool)? = nil) {
+        self.mode = mode
         self.capture = capture
         self.permissionProvider = permissionProvider
         super.init()
@@ -57,8 +109,16 @@ class BarcodeScannerService: NSObject, ObservableObject {
         let requestedGeneration = generation
         isScanning = true
         isSessionReady = false
-        scannedCode = nil
+        result = nil
         scanError = nil
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if mode == .product, arguments.contains("-uiTestInMemory"), arguments.contains("-uiTestProductBarcode") {
+            result = mode.decode("0036000291452", type: .ean13)
+            isScanning = false
+            return
+        }
+        #endif
         startTask = Task { [weak self] in
             guard let self else { return }
             defer { if generation == requestedGeneration { startTask = nil } }
@@ -67,7 +127,7 @@ class BarcodeScannerService: NSObject, ObservableObject {
             guard !Task.isCancelled, generation == requestedGeneration, isScanning else { return }
             guard hasPermission else { isScanning = false; return }
             do {
-                let output = try await capture.startBarcodeScanning(delegate: self)
+                let output = try await capture.startBarcodeScanning(delegate: self, types: mode.types)
                 guard !Task.isCancelled, generation == requestedGeneration, isScanning else {
                     // `stopScanning()` ran while this start was in flight. The start hops off the
                     // main actor before enqueuing on the camera queue, so that stop's
@@ -103,11 +163,6 @@ class BarcodeScannerService: NSObject, ObservableObject {
         capture.previewLayer
     }
 
-    func resetScanner() {
-        scannedCode = nil
-        scanError = nil
-    }
-
     deinit {
         startTask?.cancel()
         capture.stop(for: .barcodeScanner)
@@ -120,34 +175,14 @@ extension BarcodeScannerService: AVCaptureMetadataOutputObjectsDelegate {
         didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
         // The delegate is registered on main. Reject callbacks from a stopped/replaced output.
         MainActor.assumeIsolated {
-            guard isScanning, isSessionReady, output === activeOutput, scannedCode == nil,
-                  let value = (metadataObjects.first as? AVMetadataMachineReadableCodeObject)?.stringValue else { return }
-            scannedCode = value
-            stopScanning()
-            HapticFeedbackManager.shared.barcodeScanSuccess()
-        }
-    }
-}
-
-// MARK: - Supporting Types
-
-/// Barcode scan result with additional metadata
-struct BarcodeResult {
-    let code: String
-    let type: AVMetadataObject.ObjectType
-    let timestamp: Date
-    
-    var displayType: String {
-        switch type {
-        case .ean13: return "EAN-13"
-        case .ean8: return "EAN-8"
-        case .upce: return "UPC-E"
-        case .code128: return "Code 128"
-        case .code39: return "Code 39"
-        case .code93: return "Code 93"
-        case .qr: return "QR Code"
-        case .pdf417: return "PDF417"
-        default: return "Barcode"
+            guard isScanning, isSessionReady, output === activeOutput, result == nil else { return }
+            for case let code as AVMetadataMachineReadableCodeObject in metadataObjects {
+                guard let value = code.stringValue, let scan = mode.decode(value, type: code.type) else { continue }
+                result = scan
+                stopScanning()
+                HapticFeedbackManager.shared.barcodeScanSuccess()
+                return
+            }
         }
     }
 }

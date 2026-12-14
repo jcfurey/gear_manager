@@ -1,6 +1,6 @@
 # Shutter Manager Privacy Policy
 
-Last updated: December 13, 2026
+Last updated: December 14, 2026
 
 ## What the App Stores
 
@@ -43,7 +43,8 @@ Reminders for sensor cleanings and loans due back, alerts for running exposure a
 
 ## Other Services
 
-- Barcode lookup: when you scan a barcode, its number is sent to UPCitemdb (upcitemdb.com) to look up the product. Product images it returns are downloaded from their hosts. You can always enter gear by hand instead.
+- The product scanner recognizes UPC and EAN barcodes on your device. "Use This Code" and manual entry add a number to your draft without a lookup. The label scanner reads QR labels locally.
+- "Look Up Product" sends the displayed number to UPCitemdb (upcitemdb.com). "Load Product Photo" downloads a photo from the host shown. These services receive your IP address and may keep request logs.
 - Marketplace searches and your reference links open in your browser, and searches include the make and model shown.
 - Tip Jar purchases go through Apple; the app never sees payment details.
 

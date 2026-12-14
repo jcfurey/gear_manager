@@ -55,7 +55,8 @@ final class CaptureSessionCoordinator: @unchecked Sendable {
     // MARK: - Clients
 
     /// Sets the session up to read barcodes, delivering them to `delegate` on the main queue.
-    func startBarcodeScanning(delegate: AVCaptureMetadataOutputObjectsDelegate) async throws -> AVCaptureMetadataOutput {
+    func startBarcodeScanning(delegate: AVCaptureMetadataOutputObjectsDelegate,
+                              types: [AVMetadataObject.ObjectType]) async throws -> AVCaptureMetadataOutput {
         try await withCheckedThrowingContinuation { continuation in
             queue.async { [self] in
                 do {
@@ -66,8 +67,9 @@ final class CaptureSessionCoordinator: @unchecked Sendable {
                         guard session.canAddOutput(metadata) else { throw CaptureError.unavailable }
                         session.addOutput(metadata)
                         metadata.setMetadataObjectsDelegate(delegate, queue: .main)
-                        let desired: [AVMetadataObject.ObjectType] = [.ean8, .ean13, .pdf417, .qr, .code128, .code39, .code93, .upce]
-                        metadata.metadataObjectTypes = desired.filter { metadata.availableMetadataObjectTypes.contains($0) }
+                        let supported = types.filter { metadata.availableMetadataObjectTypes.contains($0) }
+                        guard !supported.isEmpty else { throw CaptureError.unavailable }
+                        metadata.metadataObjectTypes = supported
                         return metadata
                     }
                     continuation.resume(returning: output)

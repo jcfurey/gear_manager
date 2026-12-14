@@ -5,14 +5,57 @@
 
 import Foundation
 
+/// The user authorizes sending one number to UPCitemdb. Don't forward it to another host.
+private final class LookupDelegate: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
+}
+
 /// Service for looking up product information from UPC/barcode codes.
 /// Uses the UPCitemdb trial API which covers electronics, musical instruments,
 /// and general merchandise. Free tier: 100 lookups/day, no API key required.
 /// Upgrade to a paid plan at upcitemdb.com for higher limits.
 @MainActor
 class UPCLookupService: ObservableObject {
-    @Published var isLoading = false
-    @Published var lastError: String?
+    @Published private(set) var lastError: String?
+
+    typealias Fetch = (URLRequest) async throws -> (Data, URLResponse)
+    private let fetch: Fetch
+
+    init(fetch: Fetch? = nil) {
+        if let fetch {
+            self.fetch = fetch
+            return
+        }
+        #if DEBUG
+        // UI tests must never send a fixture (or a real barcode) over the network.
+        if ProcessInfo.processInfo.arguments.contains("-uiTestInMemory") {
+            self.fetch = { request in
+                let data = Data(#"{"code":"OK","items":[{"brand":"Northwind","title":"NW-45"}]}"#.utf8)
+                guard let url = request.url,
+                      let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)
+                else { throw URLError(.badURL) }
+                return (data, response)
+            }
+            return
+        }
+        #endif
+        let config = URLSessionConfiguration.ephemeral
+        config.httpCookieStorage = nil
+        config.urlCache = nil
+        let session = URLSession(configuration: config)
+        self.fetch = { request in
+            try await session.data(for: request, delegate: LookupDelegate())
+        }
+    }
+
+    func resetError() {
+        lastError = nil
+    }
     
     /// One cache slot: a product, or a recorded miss.
     ///
@@ -34,8 +77,10 @@ class UPCLookupService: ObservableObject {
     /// Maximum cache entries before oldest is evicted
     private let maxCacheSize = 100
 
-    /// Look up product information for a given barcode
-    func lookupProduct(barcode: String) async -> ProductInfo? {
+    /// Requires a validated retail scan. Only the explicit lookup action calls this.
+    func lookupProduct(barcode scan: ProductBarcode) async -> ProductInfo? {
+        guard !Task.isCancelled else { return nil }
+        let barcode = scan.digits
         // Check cache first — including remembered misses.
         switch cache[barcode] {
         case .found(let cachedProduct):
@@ -48,12 +93,9 @@ class UPCLookupService: ObservableObject {
             break
         }
 
-        isLoading = true
         lastError = nil
-
-        defer { isLoading = false }
-
-        let outcome = await lookupFromUPCItemDB(barcode: barcode)
+        let outcome = await lookupFromUPCItemDB(barcode: scan)
+        guard !Task.isCancelled else { return nil }
         switch outcome {
         case .found(let product):
             store(.found(product), for: barcode)
@@ -87,7 +129,8 @@ class UPCLookupService: ObservableObject {
     
     /// Look up product from UPCitemdb trial API.
     /// Covers electronics, musical instruments, and general retail products.
-    private func lookupFromUPCItemDB(barcode: String) async -> LookupOutcome {
+    private func lookupFromUPCItemDB(barcode scan: ProductBarcode) async -> LookupOutcome {
+        let barcode = scan.digits
         // Build the URL via URLComponents so the barcode is percent-encoded as a query value
         // (a raw interpolation would produce nil/a malformed query for unexpected characters).
         var components = URLComponents(string: "https://api.upcitemdb.com/prod/trial/lookup")
@@ -102,7 +145,8 @@ class UPCLookupService: ObservableObject {
         request.timeoutInterval = 10
 
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
+            let (data, response) = try await fetch(request)
+            guard !Task.isCancelled else { return .failed }
             
             guard let httpResponse = response as? HTTPURLResponse else {
                 lastError = "Unexpected response from the UPC lookup service."
@@ -144,16 +188,23 @@ class UPCLookupService: ObservableObject {
                 name: item.title ?? "Unknown Product",
                 brand: item.brand,
                 description: item.description,
-                imageURL: item.images?.first,
+                imageURL: item.images?.lazy.compactMap(Self.productImageURL).first,
                 category: item.category,
                 barcode: barcode,
                 source: .upcItemDB
             ))
 
         } catch {
+            guard !Task.isCancelled else { return .failed }
             lastError = "Network error: \(error.localizedDescription)"
             return .failed
         }
+    }
+
+    private static func productImageURL(_ string: String) -> URL? {
+        guard let url = URL(string: string), url.scheme?.lowercased() == "https",
+              let host = url.host, !host.isEmpty, url.user == nil, url.password == nil else { return nil }
+        return url
     }
     
     /// Record a lookup outcome with true FIFO eviction.
@@ -177,11 +228,12 @@ class UPCLookupService: ObservableObject {
 // MARK: - Data Models
 
 /// Product information from UPC lookup
-struct ProductInfo {
+struct ProductInfo: Identifiable {
+    var id: String { barcode }
     let name: String
     let brand: String?
     let description: String?
-    let imageURL: String?
+    let imageURL: URL?
     let category: String?
     let barcode: String
     let source: ProductSource

@@ -5,14 +5,6 @@
 
 import SwiftUI
 
-//
-//  ProductInfoView.swift
-//  ShutterManager
-//
-//  Sheet that shows a UPC lookup result (image, name, brand, description,
-//  category, barcode) with actions to add it, enter manually, or rescan.
-//
-
 /// Displays a `ProductInfo` lookup result and lets the user act on it via the
 /// `onUseProduct` / `onManualEntry` / `onScanAgain` callbacks.
 struct ProductInfoView: View {
@@ -29,6 +21,7 @@ struct ProductInfoView: View {
     let onScanAgain: () -> Void
     
     @Environment(\.dismiss) private var dismiss
+    @State private var showPhoto = false
     
     var body: some View {
         NavigationStack {
@@ -53,29 +46,30 @@ struct ProductInfoView: View {
                     
                     // Product card
                     VStack(alignment: .leading, spacing: 16) {
-                        // Product image
-                        if let imageURL = productInfo.imageURL,
-                           let url = URL(string: imageURL) {
-                            // Phase-based: the `content:placeholder:` form keeps showing the
-                            // placeholder when the load FAILS, so a dead link — or any plain-http
-                            // retailer image URL, which App Transport Security blocks — spun the
-                            // progress indicator forever. A failed image is simply omitted.
-                            AsyncImage(url: url) { phase in
-                                if let image = phase.image {
-                                    image
-                                        .resizable()
-                                        .aspectRatio(contentMode: .fit)
-                                        .frame(maxHeight: 200)
-                                        .cornerRadius(12)
-                                        .accessibilityLabel("Photo of \(productInfo.name)")
-                                } else if phase.error == nil {
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .fill(.gray.opacity(0.2))
-                                        .frame(height: 200)
-                                        .overlay {
-                                            ProgressView()
-                                        }
+                        // Product images come from a separate host. Show it before connecting.
+                        if let url = productInfo.imageURL, let host = url.host {
+                            if showPhoto {
+                                AsyncImage(url: url) { phase in
+                                    if let image = phase.image {
+                                        image
+                                            .resizable()
+                                            .aspectRatio(contentMode: .fit)
+                                            .frame(maxHeight: 200)
+                                            .cornerRadius(12)
+                                            .accessibilityLabel("Photo of \(productInfo.name)")
+                                    } else if phase.error == nil {
+                                        ProgressView("Loading photo…")
+                                    } else {
+                                        Text("Photo unavailable").foregroundStyle(.secondary)
+                                    }
                                 }
+                            } else {
+                                Button { showPhoto = true } label: {
+                                    Label("Load Product Photo", systemImage: "photo")
+                                }
+                                Text("Downloads the photo from \(host).")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
                             }
                         }
                         

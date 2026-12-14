@@ -12,6 +12,16 @@ camera, review the cameras and lenses, then turn off any you want to leave out. 
 when you're ready. Some edited images and photos shared through messaging apps lose their
 camera details. Try an original file or use **Add Gear** to enter the details yourself.
 
+## Can I scan a barcode without sending it to a lookup service?
+
+Yes. In **Inventory → + → Scan Barcode**, scan a UPC or EAN and tap **Use This Code** to
+add just the number to your draft. **Enter Manually** works without a camera.
+You can edit the draft before saving.
+
+**Look Up Product** sends the displayed number to UPCitemdb. If a photo is available,
+**Load Product Photo** contacts the site shown. To open one of your own QR labels,
+use **Scan a Label** instead. Your device checks the label against your library.
+
 ## How do I keep a separate copy of my library?
 
 Open **Settings → Export Data** and choose **Library**. Save the ZIP somewhere you can reach

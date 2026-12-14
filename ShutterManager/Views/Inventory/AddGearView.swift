@@ -87,8 +87,9 @@ struct AddGearView: View {
             Button {
                 showingBarcodeScanner = true
             } label: {
-                quickAddLabel("Scan Barcode", detail: "Look up a product by its barcode", icon: "barcode.viewfinder")
+                quickAddLabel("Scan Barcode", detail: "Use the number or look up product details", icon: "barcode.viewfinder")
             }
+            .accessibilityIdentifier("scanProductBarcodeButton")
             PhotosPicker(selection: $pickedPhoto, matching: .images, preferredItemEncoding: .current) {
                 quickAddLabel("Fill from a Photo",
                               detail: "Read the camera or lens from a photo it took",

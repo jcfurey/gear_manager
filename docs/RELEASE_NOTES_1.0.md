@@ -9,7 +9,9 @@ analytics.
   aperture, filter thread and strength, guide number, card capacity and speed, and more.
 - Photos, serial numbers, notes, purchase price and an optional current value. Marketplace
   searches on used-gear sites.
-- Fill in a camera's or lens's details from a photo it took, or scan a product barcode.
+- Fill in a camera's or lens's details from a photo it took. Scan a UPC or EAN and keep the
+  number without a search, or choose **Look Up Product** to request details from UPCitemdb.
+  A separate **Load Product Photo** button shows which site will provide the photo.
 - Start an empty inventory with Add Gear from Photos. Pick photos or a folder, review the
   cameras and lenses they identify, then save your selection.
 - Shutter counts charted against the rated life, with a warning near the end of it. Nikon photos
@@ -63,4 +65,4 @@ analytics.
 - Only Nikon photos expose a shutter count that iOS can read.
 - Reciprocity is given only for films whose maker publishes it. For the rest the app says so
   rather than guessing.
-- Barcode lookups depend on UPCitemdb knowing the product; gear can always be entered by hand.
+- An optional lookup can only find products listed by UPCitemdb. You can always enter gear by hand.

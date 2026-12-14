@@ -335,7 +335,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ShutterManager/ShutterManager.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 7YGTR289AX;
 				ENABLE_PREVIEWS = YES;
@@ -345,7 +345,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Shutter Manager";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Shutter Manager uses the camera to scan product barcodes when you add gear, and as a light meter. Camera frames are processed on your device and are never stored or sent anywhere.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Shutter Manager uses the camera to scan product barcodes and your QR labels, and as a light meter. Camera frames are processed on your device and are never stored or sent anywhere.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Use your location to plan sun, moon and Milky Way times or set a shoot’s location. Saved places and shoots sync with your private iCloud. If you turn on forecasts, Apple Weather receives an approximate location.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -377,7 +377,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ShutterManager/ShutterManager.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 7YGTR289AX;
 				ENABLE_PREVIEWS = YES;
@@ -387,7 +387,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Shutter Manager";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Shutter Manager uses the camera to scan product barcodes when you add gear, and as a light meter. Camera frames are processed on your device and are never stored or sent anywhere.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Shutter Manager uses the camera to scan product barcodes and your QR labels, and as a light meter. Camera frames are processed on your device and are never stored or sent anywhere.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Use your location to plan sun, moon and Milky Way times or set a shoot’s location. Saved places and shoots sync with your private iCloud. If you turn on forecasts, Apple Weather receives an approximate location.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -536,7 +536,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 7YGTR289AX;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -560,7 +560,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 7YGTR289AX;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -582,7 +582,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 7YGTR289AX;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -603,7 +603,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 7YGTR289AX;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -624,7 +624,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 7YGTR289AX;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -652,7 +652,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 7YGTR289AX;
 				GENERATE_INFOPLIST_FILE = YES;

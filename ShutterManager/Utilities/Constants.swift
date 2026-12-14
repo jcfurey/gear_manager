@@ -53,7 +53,7 @@ enum Constants {
         /// Current app version from bundle info; falls back to "1.0.0".
         static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
 
-        static let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+        static let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "2"
 
         /// Where support questions go; the privacy policy names the same address.
         static let supportEmail = PrivacyPolicy.contactEmail

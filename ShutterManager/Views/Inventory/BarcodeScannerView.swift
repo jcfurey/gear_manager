@@ -7,316 +7,261 @@ import SwiftUI
 import UIKit
 import AVFoundation
 
-/// Camera barcode scanner with a viewfinder overlay. On a successful scan it
-/// runs a UPC lookup (via `UPCLookupService`) and presents the result, falling
-/// back to manual code entry. Reports results through the `onBarcodeScanned`
-/// and `onProductFound` callbacks.
+/// Detection stops the camera and shows the number. Only "Look Up Product" starts a request.
 struct BarcodeScannerView: View {
-    @StateObject private var scannerService = BarcodeScannerService()
+    @StateObject private var scannerService = BarcodeScannerService(mode: .product)
     @StateObject private var lookupService = UPCLookupService()
     @Environment(\.dismiss) private var dismiss
-    
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     let onBarcodeScanned: (String) -> Void
     let onProductFound: ((ProductInfo) -> Void)?
-    
-    @State private var showingProductInfo = false
+
+    @State private var lookupRequest: ProductBarcode?
     @State private var foundProduct: ProductInfo?
-    /// Set by the product sheet's "Add to Inventory" / "Enter Manually": the scan is finished,
-    /// so the scanner closes once that sheet has gone (see the sheet's `onDismiss`).
-    @State private var closeAfterProductInfo = false
     @State private var showingManualEntry = false
     @State private var manualUPC = ""
     @State private var animateScanLine = false
-    
-    var body: some View {
-        NavigationStack {
-            ZStack {
-                // Camera preview background
-                ZStack {
-                    CameraPreview(scannerService: scannerService, isSessionReady: scannerService.isSessionReady)
-                        .ignoresSafeArea()
-                    
-                    // Loading indicator when session is not ready
-                    if !scannerService.isSessionReady && scannerService.isScanning {
-                        VStack(spacing: 16) {
-                            ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                                .scaleEffect(1.5)
-                            
-                            Text("Starting Camera...")
-                                .font(.headline)
-                                .foregroundColor(.white)
-                        }
-                        .padding()
-                        .background(.black.opacity(0.7))
-                        .cornerRadius(12)
-                    }
-                }
-                
-                // Scanning overlay
-                VStack {
-                    // Top instruction area
-                    VStack(spacing: 8) {
-                        Text("Scan Barcode")
-                            .font(.title2)
-                            .fontWeight(.semibold)
-                            .foregroundColor(.white)
-                        
-                        Text("Point camera at product barcode or UPC code")
-                            .font(.subheadline)
-                            .foregroundColor(.white.opacity(0.8))
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal)
-                    }
-                    .padding(.top, 20)
-                    .background(.black.opacity(0.7))
-                    
-                    Spacer()
-                    
-                    // Scanning viewfinder
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(scannerService.isScanning ? Color.green : Color.white, lineWidth: 3)
-                            .frame(width: 250, height: 150)
-                            // One-shot white→green fade when scanning begins. The previous
-                            // `.repeatForever()` kept a live animation transaction going for the
-                            // whole session even though the stroke color has a single static end
-                            // state (nothing to oscillate) — a perpetual no-op.
-                            .animation(.easeInOut(duration: 0.3), value: scannerService.isScanning)
-                        
-                        // Scanning line animation
-                        if scannerService.isScanning {
-                            Rectangle()
-                                .fill(Color.green.opacity(0.8))
-                                .frame(width: 250, height: 2)
-                                .offset(y: animateScanLine ? 75 : -75)
-                                .onAppear { animateScanLine = true }
-                                .onDisappear { animateScanLine = false }
-                                .animation(.linear(duration: 2).repeatForever(autoreverses: true), value: animateScanLine)
-                        }
-                        
-                        // Corner brackets
-                        VStack {
-                            HStack {
-                                CornerBracket(corner: .topLeading)
-                                Spacer()
-                                CornerBracket(corner: .topTrailing)
-                            }
-                            Spacer()
-                            HStack {
-                                CornerBracket(corner: .bottomLeading)
-                                Spacer()
-                                CornerBracket(corner: .bottomTrailing)
-                            }
-                        }
-                        .frame(width: 250, height: 150)
-                    }
-                    .accessibilityHidden(true)
 
-                    Spacer()
-                    
-                    // Bottom controls
-                    VStack(spacing: 16) {
-                        if let error = scannerService.scanError {
-                            Text(error)
-                                .font(.caption)
-                                .foregroundColor(.red)
-                                .padding(.horizontal)
-                                .multilineTextAlignment(.center)
-                        }
-                        
-                        HStack(spacing: 40) {
-                            // Cancel button
-                            Button("Cancel") {
-                                HapticFeedbackManager.shared.buttonTap()
-                                dismiss()
-                            }
-                            .font(.headline)
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 12)
-                            .background(.black.opacity(0.7))
-                            .cornerRadius(25)
-                            
-                            // Manual entry button
-                            Button("Enter Manually") {
-                                HapticFeedbackManager.shared.buttonTap()
-                                showingManualEntry = true
-                            }
-                            .font(.headline)
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 12)
-                            .background(.black.opacity(0.7))
-                            .cornerRadius(25)
-                        }
-                    }
-                    .padding(.bottom, 40)
-                    .background(.black.opacity(0.7))
-                }
-                
-                // UPC Lookup loading overlay
-                if lookupService.isLoading {
-                    Color.black.opacity(0.8)
-                        .ignoresSafeArea()
-                    
-                    VStack(spacing: 24) {
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                            .scaleEffect(1.5)
-                        
-                        Text("Looking up product...")
-                            .font(.title2)
-                            .fontWeight(.semibold)
-                            .foregroundColor(.white)
-                        
-                        if let scannedCode = scannerService.scannedCode {
-                            Text(scannedCode)
-                                .font(.monospaced(.body)())
-                                .foregroundColor(.white.opacity(0.8))
-                                .padding(.horizontal, 20)
-                                .padding(.vertical, 8)
-                                .background(.white.opacity(0.2))
-                                .cornerRadius(8)
-                        }
-                    }
-                }
-                
-                // Scanning success overlay (when no UPC lookup or lookup failed)
-                else if let scannedCode = scannerService.scannedCode, !lookupService.isLoading {
-                    Color.black.opacity(0.8)
-                        .ignoresSafeArea()
-                    
-                    VStack(spacing: 24) {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 64))
-                            .foregroundColor(.green)
-                            .accessibilityHidden(true)
-                        
-                        Text("Barcode Scanned!")
-                            .font(.title2)
-                            .fontWeight(.semibold)
-                            .foregroundColor(.white)
-                        
-                        Text(scannedCode)
-                            .font(.monospaced(.body)())
-                            .foregroundColor(.white.opacity(0.8))
-                            .padding(.horizontal, 20)
-                            .padding(.vertical, 8)
-                            .background(.white.opacity(0.2))
-                            .cornerRadius(8)
-                        
-                        if let error = lookupService.lastError {
-                            Text(error)
-                                .font(.caption)
-                                .foregroundColor(.orange)
-                                .padding(.horizontal)
-                                .multilineTextAlignment(.center)
-                        }
-                        
-                        Button("Use This Code") {
-                            HapticFeedbackManager.shared.success()
-                            onBarcodeScanned(scannedCode)
-                            dismiss()
-                        }
-                        .font(.headline)
-                        .foregroundColor(.black)
-                        .padding(.horizontal, 32)
-                        .padding(.vertical, 12)
-                        .background(.white)
-                        .cornerRadius(25)
-                        
-                        Button("Scan Again") {
-                            HapticFeedbackManager.shared.buttonTap()
-                            scannerService.resetScanner()
-                            scannerService.startScanning()
-                        }
-                        .font(.subheadline)
-                        .foregroundColor(.white.opacity(0.8))
-                    }
-                    // VoiceOver stays in the result while it covers the scanner.
-                    .accessibilityAddTraits(.isModal)
-                }
+    /// Wait for a nested presentation to close before dismissing the scanner or restarting capture.
+    private enum NextAction { case finish, scanAgain }
+    @State private var afterSheet: NextAction?
+
+    var body: some View {
+        ZStack {
+            if case let .product(barcode) = scannerService.result {
+                scanResult(barcode)
+            } else {
+                viewfinder
             }
-            .onAppear {
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black.ignoresSafeArea())
+        .preferredColorScheme(.dark)
+        .onAppear {
+            if scannerService.result == nil && !showingManualEntry && afterSheet == nil {
                 scannerService.startScanning()
             }
-            .onChange(of: scannerService.scannedCode) { oldValue, newValue in
-                if let barcode = newValue {
-                    // The result covers the scanner; move VoiceOver to it.
-                    UIAccessibility.post(notification: .screenChanged, argument: nil)
-                    // No haptic here: BarcodeScannerService already fires `barcodeScanSuccess()`
-                    // at detection, and firing it again doubled the success buzz on every scan.
-                    Task {
-                        if let product = await lookupService.lookupProduct(barcode: barcode) {
-                            foundProduct = product
-                            closeAfterProductInfo = false
-                            showingProductInfo = true
-                        }
-                    }
-                }
-            }
-            .onDisappear {
-                scannerService.stopScanning()
-            }
         }
-        .navigationBarHidden(true)
-        .preferredColorScheme(.dark)
-        // "Add to Inventory" and "Enter Manually" finish the scan, but ProductInfoView can only
-        // dismiss ITSELF — which used to leave this scanner's "Barcode Scanned!" screen up behind
-        // it, needing a second "Use This Code" (re-reporting the code) or Cancel. Those two
-        // closures flag the scanner to close too, once the product sheet is fully gone: dismissing
-        // both presentations in the same update is unreliable. Cancel, swipe-down and Scan Again
-        // keep the scanner open.
-        .sheet(isPresented: $showingProductInfo, onDismiss: {
-            if closeAfterProductInfo {
-                closeAfterProductInfo = false
-                dismiss()
-            }
-        }) {
-            if let product = foundProduct {
-                ProductInfoView(
-                    productInfo: product,
-                    onUseProduct: { productInfo in
-                        if let onProductFound = onProductFound {
-                            onProductFound(productInfo)
-                        } else {
-                            onBarcodeScanned(productInfo.barcode)
-                        }
-                        closeAfterProductInfo = true
-                    },
-                    onManualEntry: {
-                        if let barcode = scannerService.scannedCode {
-                            onBarcodeScanned(barcode)
-                        }
-                        closeAfterProductInfo = true
-                    },
-                    onScanAgain: {
-                        showingProductInfo = false
-                        scannerService.resetScanner()
-                        scannerService.startScanning()
-                    }
-                )
-            }
+        .onDisappear {
+            lookupRequest = nil
+            scannerService.stopScanning()
         }
-        .sheet(isPresented: $showingManualEntry) {
+        .onChange(of: scannerService.result) { _, scan in
+            if scan != nil { UIAccessibility.post(notification: .screenChanged, argument: nil) }
+        }
+        .task(id: lookupRequest) {
+            guard let barcode = lookupRequest else { return }
+            let product = await lookupService.lookupProduct(barcode: barcode)
+            guard !Task.isCancelled, lookupRequest == barcode, scannerService.result == .product(barcode) else { return }
+            lookupRequest = nil
+            foundProduct = product
+        }
+        .sheet(item: $foundProduct, onDismiss: sheetClosed) { product in
+            ProductInfoView(
+                productInfo: product,
+                onUseProduct: { productInfo in
+                    if let onProductFound {
+                        onProductFound(productInfo)
+                    } else {
+                        onBarcodeScanned(productInfo.barcode)
+                    }
+                    afterSheet = .finish
+                },
+                onManualEntry: {
+                    onBarcodeScanned(product.barcode)
+                    afterSheet = .finish
+                },
+                onScanAgain: { afterSheet = .scanAgain }
+            )
+        }
+        .sheet(isPresented: $showingManualEntry, onDismiss: sheetClosed) {
             ManualUPCEntrySheet(
                 upc: $manualUPC,
                 onSubmit: { upc in
                     HapticFeedbackManager.shared.success()
                     onBarcodeScanned(upc)
-                    manualUPC = ""   // don't show this code again on the next open
+                    afterSheet = .finish
                     showingManualEntry = false
-                    dismiss()
                 },
                 onCancel: {
                     HapticFeedbackManager.shared.buttonTap()
-                    manualUPC = ""   // abandoned input shouldn't reappear on reopen
                     showingManualEntry = false
-                    scannerService.startScanning()
                 }
             )
         }
+    }
+
+    private func sheetClosed() {
+        let action = afterSheet
+        afterSheet = nil
+        manualUPC = ""
+        switch action {
+        case .finish: dismiss()
+        case .scanAgain: scanAgain()
+        case nil: break
+        }
+    }
+
+    private func scanAgain() {
+        lookupService.resetError()
+        scannerService.startScanning()
+    }
+
+    private func scanResult(_ barcode: ProductBarcode) -> some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                Image(systemName: "barcode.viewfinder")
+                    .font(.system(size: 52))
+                    .foregroundStyle(.green)
+                    .accessibilityHidden(true)
+                Text("Barcode Scanned")
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
+                Text(barcode.digits)
+                    .font(.title3.monospacedDigit())
+                    .textSelection(.enabled)
+                    .speechSpellsOutCharacters()
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+
+                if lookupRequest != nil {
+                    ProgressView("Looking up product…")
+                } else {
+                    if let error = lookupService.lastError {
+                        Text(error).foregroundStyle(.orange)
+                    }
+                    Button("Use This Code") {
+                        HapticFeedbackManager.shared.success()
+                        onBarcodeScanned(barcode.digits)
+                        dismiss()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .foregroundStyle(.black)
+                    .accessibilityHint("Adds the number to your draft without looking it up.")
+                    .accessibilityIdentifier("useScannedCodeButton")
+                    Text("Only “Look Up Product” sends this number to UPCitemdb for product details.")
+                        .font(.subheadline)
+                        .foregroundStyle(.white.opacity(0.85))
+                    Button("Look Up Product") { lookupRequest = barcode }
+                        .buttonStyle(.bordered)
+                        .accessibilityHint("Sends this number to UPCitemdb.")
+                        .accessibilityIdentifier("lookUpProductButton")
+                    Button("Scan Again") { scanAgain() }
+                }
+                Button("Cancel", role: .cancel) {
+                    lookupRequest = nil
+                    dismiss()
+                }
+                .accessibilityIdentifier("cancelProductScanButton")
+            }
+            .font(.headline)
+            .controlSize(.large)
+            .multilineTextAlignment(.center)
+            .padding(24)
+            .frame(maxWidth: 420)
+            .frame(maxWidth: .infinity)
+        }
+        .defaultScrollAnchor(.center, for: .alignment)
+    }
+
+    private var viewfinder: some View {
+        ZStack {
+            CameraPreview(scannerService: scannerService, isSessionReady: scannerService.isSessionReady)
+                .ignoresSafeArea()
+            VStack(spacing: 16) {
+                VStack(spacing: 8) {
+                    Text("Scan Barcode")
+                        .font(.title2.bold())
+                    Text("Point the camera at a UPC or EAN product barcode.")
+                        .font(.subheadline)
+                }
+                .padding()
+                .frame(maxWidth: .infinity)
+                .background(.black.opacity(0.7))
+
+                Spacer(minLength: 0)
+                if let error = scannerService.scanError {
+                    ScrollView {
+                        Text(error)
+                            .padding()
+                            .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
+                    }
+                    .defaultScrollAnchor(.center, for: .alignment)
+                } else if scannerService.isSessionReady {
+                    scanningFrame
+                } else if scannerService.isScanning {
+                    ProgressView("Starting Camera…")
+                        .padding()
+                        .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
+                }
+                Spacer(minLength: 0)
+
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 24) { scannerButtons }.fixedSize(horizontal: true, vertical: false)
+                    VStack(spacing: 8) { scannerButtons }
+                }
+                .font(.headline)
+                .controlSize(.large)
+                .buttonStyle(.bordered)
+                .padding()
+                .frame(maxWidth: .infinity)
+                .background(.black.opacity(0.7))
+            }
+            .foregroundStyle(.white)
+            .tint(.white)
+            .multilineTextAlignment(.center)
+        }
+    }
+
+    @ViewBuilder
+    private var scannerButtons: some View {
+        Button("Cancel") {
+            HapticFeedbackManager.shared.buttonTap()
+            dismiss()
+        }
+        .accessibilityIdentifier("cancelProductScanButton")
+        Button("Enter Manually") {
+            HapticFeedbackManager.shared.buttonTap()
+            scannerService.stopScanning()
+            afterSheet = .scanAgain
+            showingManualEntry = true
+        }
+        .accessibilityIdentifier("enterBarcodeManuallyButton")
+    }
+
+    private var scanningFrame: some View {
+        GeometryReader { geometry in
+            ZStack {
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(.green, lineWidth: 3)
+                if !reduceMotion {
+                    Rectangle()
+                        .fill(.green.opacity(0.8))
+                        .frame(height: 2)
+                        .offset(y: (animateScanLine ? 1 : -1) * geometry.size.height / 2)
+                        .onAppear { animateScanLine = true }
+                        .onDisappear { animateScanLine = false }
+                        .animation(.linear(duration: 2).repeatForever(autoreverses: true), value: animateScanLine)
+                }
+                VStack {
+                    HStack {
+                        CornerBracket(corner: .topLeading)
+                        Spacer()
+                        CornerBracket(corner: .topTrailing)
+                    }
+                    Spacer()
+                    HStack {
+                        CornerBracket(corner: .bottomLeading)
+                        Spacer()
+                        CornerBracket(corner: .bottomTrailing)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: 250, maxHeight: 150)
+        .accessibilityHidden(true)
     }
 }
 
@@ -356,11 +301,10 @@ struct ManualUPCEntrySheet: View {
     @Binding var upc: String
     let onSubmit: (String) -> Void
     let onCancel: () -> Void
-    @Environment(\.dismiss) private var dismiss
     
     var isValidUPC: Bool {
         let trimmed = upc.trimmingCharacters(in: .whitespaces)
-        return [8, 12, 13, 14].contains(trimmed.count) && trimmed.allSatisfy({ $0.isNumber })
+        return ProductBarcode.isValidManualCode(trimmed)
     }
     
     var body: some View {
@@ -368,6 +312,7 @@ struct ManualUPCEntrySheet: View {
             Form {
                 Section("UPC/Barcode Number") {
                     TextField("Enter 8, 12, 13, or 14 digit code", text: $upc)
+                        .accessibilityIdentifier("manualBarcodeField")
                         .keyboardType(.numberPad)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled(true)
@@ -383,6 +328,8 @@ struct ManualUPCEntrySheet: View {
                 }
                 
                 Section("Common UPC Formats") {
+                    Text("Typing a code adds it to your draft without a lookup.")
+                        .font(.subheadline)
                     Text("EAN-8: 8 digits")
                         .font(.caption)
                         .foregroundColor(.secondary)

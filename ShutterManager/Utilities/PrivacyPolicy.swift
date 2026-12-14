@@ -12,7 +12,7 @@ import Foundation
 enum PrivacyPolicy {
     static let appName = "Shutter Manager"
     static let contactEmail = "jcfurey@furey-labs.com"
-    static let lastUpdated = "December 13, 2026"
+    static let lastUpdated = "December 14, 2026"
 
     struct Section: Hashable {
         let title: String
@@ -58,7 +58,8 @@ enum PrivacyPolicy {
             Reminders for sensor cleanings and loans due back, alerts for running exposure and development timers, and golden-hour heads-ups for shoots you plan are scheduled on your device. A running timer also shows on the Lock Screen and in the Dynamic Island, with the name you gave the exposure or recipe. Nothing is sent to a server.
             """),
         Section(title: "Other Services", body: """
-            • Barcode lookup: when you scan a barcode, its number is sent to UPCitemdb (upcitemdb.com) to look up the product. Product images it returns are downloaded from their hosts. You can always enter gear by hand instead.
+            • The product scanner recognizes UPC and EAN barcodes on your device. "Use This Code" and manual entry add a number to your draft without a lookup. The label scanner reads QR labels locally.
+            • "Look Up Product" sends the displayed number to UPCitemdb (upcitemdb.com). "Load Product Photo" downloads a photo from the host shown. These services receive your IP address and may keep request logs.
             • Marketplace searches and your reference links open in your browser, and searches include the make and model shown.
             • Tip Jar purchases go through Apple; the app never sees payment details.
             """),

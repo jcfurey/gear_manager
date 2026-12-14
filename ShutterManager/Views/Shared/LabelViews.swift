@@ -284,7 +284,7 @@ struct LabelScannerView: View {
     /// Called with the label once the scanner has closed itself.
     let onLabel: (LabelLink) -> Void
 
-    @StateObject private var scanner = BarcodeScannerService()
+    @StateObject private var scanner = BarcodeScannerService(mode: .label)
     @Environment(\.dismiss) private var dismiss
     /// Set when a code was read that isn't a label.
     @State private var notALabel = false
@@ -329,7 +329,6 @@ struct LabelScannerView: View {
                     if notALabel {
                         Button {
                             notALabel = false
-                            scanner.resetScanner()
                             scanner.startScanning()
                         } label: {
                             pill("Scan Again")
@@ -343,8 +342,8 @@ struct LabelScannerView: View {
         .preferredColorScheme(.dark)
         .onAppear { scanner.startScanning() }
         .onDisappear { scanner.stopScanning() }
-        .onChange(of: scanner.scannedCode) { _, code in
-            guard let code else { return }
+        .onChange(of: scanner.result) { _, scan in
+            guard case let .label(code) = scan else { return }
             if let link = LabelLink(text: code) {
                 onLabel(link)
                 dismiss()
