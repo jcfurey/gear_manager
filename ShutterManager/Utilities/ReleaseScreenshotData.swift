@@ -56,6 +56,10 @@ enum ReleaseScreenshotData {
             $0.lastSensorCleaningDate = day(-40)
             $0.notes = "Main body for landscapes and weddings."
         }
+        if let encoded = ProcessInfo.processInfo.environment["RELEASE_SCREENSHOT_CAMERA"],
+           let photo = Data(base64Encoded: encoded) {
+            body.appendGalleryPhoto(photo, in: context)
+        }
         for (offset, count) in [(-300, 8_200), (-220, 15_900), (-140, 24_300), (-70, 33_800), (-5, 41_250)] {
             context.insert(ShutterCountReading(gearItem: body, date: day(offset), count: count))
         }

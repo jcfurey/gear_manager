@@ -1,0 +1,38 @@
+{
+  "name": {
+    "characters": 15,
+    "limit": 30
+  },
+  "subtitle": {
+    "characters": 25,
+    "limit": 30
+  },
+  "promotional_text": {
+    "characters": 161,
+    "limit": 170
+  },
+  "description": {
+    "characters": 2333,
+    "limit": 4000
+  },
+  "keywords": {
+    "bytes": 98,
+    "limit": 100
+  },
+  "whats_new": {
+    "characters": 210,
+    "limit": 4000
+  },
+  "review_notes": {
+    "characters": 1640,
+    "limit": 4000
+  },
+  "beta_description": {
+    "characters": 355,
+    "limit": 4000
+  },
+  "what_to_test": {
+    "characters": 1008,
+    "limit": 4000
+  }
+}

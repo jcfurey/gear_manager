@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Copy the named App Store captures out of an xcresult attachment export, checking each one.
 
-Usage: export-screenshots.py ATTACHMENTS DESTINATION --device iphone-6.9|ipad-13
+Usage: export-screenshots.py ATTACHMENTS DESTINATION --device iphone-6.3|iphone-6.9|ipad-13
 
 ATTACHMENTS is the folder `xcrun xcresulttool export attachments` wrote. Each capture must exist
 exactly once, be a native-size 8-bit RGB PNG with no alpha, and is copied unchanged; a manifest
@@ -17,8 +17,9 @@ import struct
 NAMES = (
     "01-inventory", "02-gear-detail", "03-shoots", "04-shoot-detail",
     "05-sun-and-moon", "06-tools", "07-light-meter", "08-film-rolls",
+    "09-depth-of-field", "10-milky-way",
 )
-SIZES = {"iphone-6.9": (1320, 2868), "ipad-13": (2064, 2752)}
+SIZES = {"iphone-6.3": (1206, 2622), "iphone-6.9": (1320, 2868), "ipad-13": (2064, 2752)}
 TEST = "ReleaseScreenshotTests/testCaptureReleaseScreenshots()"
 
 

@@ -1,8 +1,11 @@
-# Shutter Manager 1.0 in App Store Connect
+# Shutter Manager 1.0.0 in App Store Connect
 
-What to enter for version 1.0.0. The text fields live in the `.txt` files next to this one, so
-they can be pasted as they are; `Tools/ci/check_conventions.py` fails if one passes App Store
-Connect's length limit.
+The [English (U.S.) draft](https://appstoreconnect.apple.com/apps/6846948156/distribution/ios/version/inflight)
+uses build 1 and manual release. It is still in Prepare for Submission. The private review
+contact lives only in App Store Connect. TestFlight uses the Personal Devices internal group.
+
+The text fields live in the `.txt` files next to this one. `Tools/ci/check_conventions.py`
+checks their lengths. The first release has no What's New field.
 
 ## Text
 
@@ -32,9 +35,14 @@ Keywords leave out the words already in the name and subtitle, which App Store s
 | Sign-in required | No. Leave the demo account empty. |
 | Export compliance | No non-exempt encryption (`ITSAppUsesNonExemptEncryption` is `NO`). |
 | Copyright | 2026 Furey Labs |
-| Privacy policy URL | Where you host `docs/PRIVACY.md` (see the release checklist in `ROADMAP.md`). |
-| Support URL | The published version of `docs/SUPPORT.md`, with the support address `jcfurey@furey-labs.com`. |
+| Privacy policy URL | https://jcfurey.github.io/shutter-manager-site/privacy.html |
+| Support URL | https://jcfurey.github.io/shutter-manager-site/support.html |
+| Marketing URL | https://jcfurey.github.io/shutter-manager-site/index.html |
 | TestFlight feedback email | `jcfurey@furey-labs.com` |
+
+The [public site repository](https://github.com/jcfurey/shutter-manager-site) contains only
+the static site. Keep the policy and support pages in sync with `docs/PRIVACY.md` and
+`docs/SUPPORT.md` in this project.
 
 ## App Privacy
 
@@ -65,16 +73,25 @@ app's `TipProduct` list):
 Family Sharing stays off. Each needs a review screenshot of Settings → Tip Jar, and the three go
 in for review with the 1.0 build.
 
-## Screenshots
+## Creative assets and screenshots
 
-Upload the iPhone 6.9" and iPad 13" sets; App Store Connect scales them down for the smaller
-sizes. They come from CI, as `marketing/README.md` describes, and go up in file-name order:
+Use `header/shutter-manager.png` (3840 × 1646) for the product page and
+`search/shutter-manager.png` (3840 × 2560) for search results. Both center the sunrise
+in the lens. The store galleries are the ten numbered PNGs in each device folder.
+See the [artwork instructions](../README.md) for the offline preview and capture workflow.
 
-1. Inventory
-2. Gear detail
-3. Shoots
-4. Shoot detail, with its light and packing list
-5. Sun & Moon
-6. Tools
-7. Light Meter
-8. Film Rolls
+| Order | View | Caption |
+| --- | --- | --- |
+| 01 | Gear detail | Keep tabs on your gear |
+| 02 | Sun & Moon | Time the golden hour |
+| 03 | Light Meter | Dial in exposure |
+| 04 | Shoot packing | Pack with a checklist |
+| 05 | Inventory | Track your kit’s value |
+| 06 | Depth of Field | Check depth of field |
+| 07 | Milky Way | Find a dark night |
+| 08 | Shoots | Plan your next shoot |
+| 09 | Film Rolls | Log each roll of film |
+| 10 | Tools | 13 tools for the field |
+
+Apple lists the supported [screenshot sizes](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+and [artwork safe areas](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/).

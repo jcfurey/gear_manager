@@ -1,0 +1,82 @@
+[
+  {
+    "file": "01-inventory.png",
+    "width": 2064,
+    "height": 2752,
+    "sha256": "621882e25a0b786488a9a89816a6565b440f651c0bb5b959aa7c90e33cc9928b",
+    "device": "iPad Pro 13-inch (M5)",
+    "capturedAt": 1797222588.505
+  },
+  {
+    "file": "02-gear-detail.png",
+    "width": 2064,
+    "height": 2752,
+    "sha256": "29ec0feeb7171e7622553c90870ad367417350056ef9fd722dd205625124c14d",
+    "device": "iPad Pro 13-inch (M5)",
+    "capturedAt": 1797222595.62
+  },
+  {
+    "file": "03-shoots.png",
+    "width": 2064,
+    "height": 2752,
+    "sha256": "fa07571d8d100d5153359900fb9ccc43931b682d184d0c6441ffb7aa517b2948",
+    "device": "iPad Pro 13-inch (M5)",
+    "capturedAt": 1797222602.128
+  },
+  {
+    "file": "04-shoot-detail.png",
+    "width": 2064,
+    "height": 2752,
+    "sha256": "f6e8421e95ab609666b714fe41698833ba16628e32f3bfac7eba4064baa0412b",
+    "device": "iPad Pro 13-inch (M5)",
+    "capturedAt": 1797222607.382
+  },
+  {
+    "file": "05-sun-and-moon.png",
+    "width": 2064,
+    "height": 2752,
+    "sha256": "e960d1e82dc8b6417d46ac14531a3d5fcb0422038161e0013128c6f4f193650e",
+    "device": "iPad Pro 13-inch (M5)",
+    "capturedAt": 1797222617.58
+  },
+  {
+    "file": "06-tools.png",
+    "width": 2064,
+    "height": 2752,
+    "sha256": "90fb7d76fcc5de454d21b921ee580f647cb82cc0d4ac5661ff71d6936fc78896",
+    "device": "iPad Pro 13-inch (M5)",
+    "capturedAt": 1797222622.824
+  },
+  {
+    "file": "07-light-meter.png",
+    "width": 2064,
+    "height": 2752,
+    "sha256": "58d466140cbe435ca1d57380d35e51e04dbc70179a541f4ccff764c5edcd3089",
+    "device": "iPad Pro 13-inch (M5)",
+    "capturedAt": 1797222665.913
+  },
+  {
+    "file": "08-film-rolls.png",
+    "width": 2064,
+    "height": 2752,
+    "sha256": "444e23f99dcd9b8182a7de970715b7ee4e0317f7058e1b83c58c79389a3e5c6f",
+    "device": "iPad Pro 13-inch (M5)",
+    "capturedAt": 1797222675.638
+  },
+  {
+    "file": "09-depth-of-field.png",
+    "width": 2064,
+    "height": 2752,
+    "sha256": "11982ad48fcda0f2fca80d52269cc6c3498e87c0116b932ff20439d4bad1bc2d",
+    "device": "iPad Pro 13-inch (M5)",
+    "capturedAt": 1797222632.26
+  },
+  {
+    "file": "10-milky-way.png",
+    "width": 2064,
+    "height": 2752,
+    "sha256": "dd706012c9493aad029533f95ae67456cc6867dae36d4094af2106e1cbafc5eb",
+    "device": "iPad Pro 13-inch (M5)",
+    "capturedAt": 1797222647.392
+  }
+]

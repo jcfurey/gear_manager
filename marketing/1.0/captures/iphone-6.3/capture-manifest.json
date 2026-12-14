@@ -1,0 +1,82 @@
+[
+  {
+    "file": "01-inventory.png",
+    "width": 1206,
+    "height": 2622,
+    "sha256": "8e829fe2444c4ceabbbda318a6d15ba0c3eab8c74b14c011a53a920c7745b424",
+    "device": "iPhone 17",
+    "capturedAt": 1797223170.451
+  },
+  {
+    "file": "02-gear-detail.png",
+    "width": 1206,
+    "height": 2622,
+    "sha256": "7fbe30764348ffdaa645fe19cc8ecf03a56953dd6ec662f4c48c7088f260934e",
+    "device": "iPhone 17",
+    "capturedAt": 1797223176.35
+  },
+  {
+    "file": "03-shoots.png",
+    "width": 1206,
+    "height": 2622,
+    "sha256": "763c25b406ec4a6be744677ddc14c951951109dc18b7b89b02bc3d4ddeb0dbde",
+    "device": "iPhone 17",
+    "capturedAt": 1797223182.321
+  },
+  {
+    "file": "04-shoot-detail.png",
+    "width": 1206,
+    "height": 2622,
+    "sha256": "d0bf39ae6a25c09ed47e327d3cdabe0ed9dbfbc88dcba04a59d886cb2ffea1ee",
+    "device": "iPhone 17",
+    "capturedAt": 1797223199.418
+  },
+  {
+    "file": "05-sun-and-moon.png",
+    "width": 1206,
+    "height": 2622,
+    "sha256": "6a2a6b409cc5ab7cb6b6fa182923155b936c1095ba0cc2dc4fb78ca4bbe4c45f",
+    "device": "iPhone 17",
+    "capturedAt": 1797223211.742
+  },
+  {
+    "file": "06-tools.png",
+    "width": 1206,
+    "height": 2622,
+    "sha256": "f61daf98d5c34600ab177f00b70d936468e0061f967d68ab9318a80f645a813c",
+    "device": "iPhone 17",
+    "capturedAt": 1797223216.653
+  },
+  {
+    "file": "07-light-meter.png",
+    "width": 1206,
+    "height": 2622,
+    "sha256": "1f18914192b31138357275bac70e0e12869176616239f6ed95ca78c2bea56ef1",
+    "device": "iPhone 17",
+    "capturedAt": 1797223255.916
+  },
+  {
+    "file": "08-film-rolls.png",
+    "width": 1206,
+    "height": 2622,
+    "sha256": "ceef7418ba50f632a949737dae11092eb476949dfe721916639329eda23a6ecd",
+    "device": "iPhone 17",
+    "capturedAt": 1797223264.937
+  },
+  {
+    "file": "09-depth-of-field.png",
+    "width": 1206,
+    "height": 2622,
+    "sha256": "d34795750587ffba13e10fc5e7b06b5be8deef36962f1aee2b0ca9a74e6a9fc8",
+    "device": "iPhone 17",
+    "capturedAt": 1797223227.501
+  },
+  {
+    "file": "10-milky-way.png",
+    "width": 1206,
+    "height": 2622,
+    "sha256": "8e91991ab2d9191b7f9e3cc6bdcac8c09f402d8af5f172cc6b506d5a9713ee0c",
+    "device": "iPhone 17",
+    "capturedAt": 1797223244.568
+  }
+]

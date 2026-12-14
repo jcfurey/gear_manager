@@ -9,7 +9,7 @@
 #                         the unit tests with coverage.
 #   release-build  macOS  Release configuration for a device: what an archive compiles.
 #   ui-tests       macOS  XCUITest on iPhone and iPad. Pull requests, main, and manual runs.
-#   screenshots    macOS  App Store captures on iPhone 6.9" and iPad 13", from a fictional library.
+#   screenshots    macOS  Capture a fictional library on 6.3" and 6.9" iPhones and a 13" iPad.
 #                         Manual runs with screenshots: true only (see marketing/README.md).
 #   result         Linux  One status that sums up the rest, for branch protection.
 
@@ -75,6 +75,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Project conventions
         run: python3 Tools/ci/check_conventions.py
+      - name: Check saved App Store artwork
+        run: |
+          for script in marketing/1.0/artwork/*.mjs; do node --check "$script"; done
+          node marketing/1.0/artwork/verify.mjs
       - name: Lint workflows
         run: |
           actionlint="$(Tools/ci/install-actionlint.sh)"
@@ -82,7 +86,7 @@ jobs:
       - name: Check CI scripts
         run: |
           shellcheck Tools/ci/*.sh Tools/linux/*.sh
-          python3 -m py_compile Tools/ci/*.py Tools/*.py
+          python3 -m py_compile Tools/ci/*.py Tools/*.py marketing/export-screenshots.py
 
   foundation:
     name: Foundation tests (Linux)
@@ -308,6 +312,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - device: iphone-6.3
+            family: iPhone
+            names: iPhone 17
           - device: iphone-6.9
             family: iPhone
             names: iPhone 17 Pro Max

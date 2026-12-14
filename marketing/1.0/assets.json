@@ -1,0 +1,314 @@
+[
+  {
+    "file": "header/shutter-manager.png",
+    "width": 3840,
+    "height": 1646,
+    "sha256": "646cd3c442c5850c5eb9ba4d7c064507aa26744f6d288d1b97f8846af993ff4e"
+  },
+  {
+    "file": "search/shutter-manager.png",
+    "width": 3840,
+    "height": 2560,
+    "sha256": "2f35c973bb986a66daaf99bec3dc2c05491fa50bcce4ed34c741d62c4de3df88"
+  },
+  {
+    "file": "iphone-6.9/01-gear-detail.png",
+    "position": 1,
+    "title": "Keep tabs on your gear",
+    "width": 1320,
+    "height": 2868,
+    "source": "captures/iphone-6.9/02-gear-detail.png",
+    "captureSha256": "37f44f1bc7d4027f3725810999df8c7e0305d318f9bfe0bf581828f92677719a",
+    "sha256": "7a6e370a8927151e6273e3068a3f443ca193c630c5c0bebd50beb152d38048e8"
+  },
+  {
+    "file": "iphone-6.9/02-sun-and-moon.png",
+    "position": 2,
+    "title": "Time the golden hour",
+    "width": 1320,
+    "height": 2868,
+    "source": "captures/iphone-6.9/05-sun-and-moon.png",
+    "captureSha256": "dbd3c96a2ba25ed97c4ac63860cd797a35b3cb224b876c1fd389e540b1f1a0f0",
+    "sha256": "e873914e5f4aca8437eb0f51dc9237e2df21d8f0ccd3f4d03c3cf551f7d754b5"
+  },
+  {
+    "file": "iphone-6.9/03-light-meter.png",
+    "position": 3,
+    "title": "Dial in exposure",
+    "width": 1320,
+    "height": 2868,
+    "source": "captures/iphone-6.9/07-light-meter.png",
+    "captureSha256": "49fff9fe648fd2b704e15e6a4e1085ac1d77d74a9054de5190196c431932a38d",
+    "sha256": "b8a21e06fe1bc5b8beb5cd29f0cd87e4bf9b638f03994abb4eb8c576e3823444"
+  },
+  {
+    "file": "iphone-6.9/04-shoot-detail.png",
+    "position": 4,
+    "title": "Pack with a checklist",
+    "width": 1320,
+    "height": 2868,
+    "source": "captures/iphone-6.9/04-shoot-detail.png",
+    "captureSha256": "1a653e46c6952dba032e32e7256d03deb63a299de7c1b7f4711237933d0dd0ca",
+    "sha256": "4f3b7f77345198321661ce3e1700890c81d9c5c84fc0209d4ff9aec29db07c51"
+  },
+  {
+    "file": "iphone-6.9/05-inventory.png",
+    "position": 5,
+    "title": "Track your kit’s value",
+    "width": 1320,
+    "height": 2868,
+    "source": "captures/iphone-6.9/01-inventory.png",
+    "captureSha256": "9c7cb7eb9010ec5d16884b1025cb1cd2db66239a1d56aa2ec82861086b61dcad",
+    "sha256": "b6f1f2e1bcc6ed31abd15c50c4bab39439e7db543b4125dcd9edd75a48986a7a"
+  },
+  {
+    "file": "iphone-6.9/06-depth-of-field.png",
+    "position": 6,
+    "title": "Check depth of field",
+    "width": 1320,
+    "height": 2868,
+    "source": "captures/iphone-6.9/09-depth-of-field.png",
+    "captureSha256": "9488866a4dec32ff84b0dcbae5db2d8096d180ec466076ca8432d2541c353e13",
+    "sha256": "1fa0f167b03d6689d7b10379675d0b08148e0f423800a205abdd175613721f8c"
+  },
+  {
+    "file": "iphone-6.9/07-milky-way.png",
+    "position": 7,
+    "title": "Find a dark night",
+    "width": 1320,
+    "height": 2868,
+    "source": "captures/iphone-6.9/10-milky-way.png",
+    "captureSha256": "335eb82903e576f9fdce5aa0bc150a116f7429dc2c54640c016d784c1acd9024",
+    "sha256": "02afc226bd339ec608d34e9e4e78cbb5b22fbc603ac85f0d2c589a76b99d6af3"
+  },
+  {
+    "file": "iphone-6.9/08-shoots.png",
+    "position": 8,
+    "title": "Plan your next shoot",
+    "width": 1320,
+    "height": 2868,
+    "source": "captures/iphone-6.9/03-shoots.png",
+    "captureSha256": "33945b1afa4b354db8fc87524be098e54811c18dc324a8537e5b8cce25003df9",
+    "sha256": "418287912e37f38f98244fe2b1878d168559b66dd97eb248d29270016bef8c3e"
+  },
+  {
+    "file": "iphone-6.9/09-film-rolls.png",
+    "position": 9,
+    "title": "Log each roll of film",
+    "width": 1320,
+    "height": 2868,
+    "source": "captures/iphone-6.9/08-film-rolls.png",
+    "captureSha256": "daafa4c2d6fc8c838447aa9d8c6d0f0d583392d5f431f27884dfa4133382dfac",
+    "sha256": "59f3554e3f8438e77f0195b067d8b414bd95f637f8de6cf47fa3dbb46714da96"
+  },
+  {
+    "file": "iphone-6.9/10-tools.png",
+    "position": 10,
+    "title": "13 tools for the field",
+    "width": 1320,
+    "height": 2868,
+    "source": "captures/iphone-6.9/06-tools.png",
+    "captureSha256": "20d0b6eade140fe322158d40eacb60abc6546b5e50f739474e1103669965e045",
+    "sha256": "27bb3115bb077d52bf51db79306cf14ec8d7235b81339d99aacafc08ffe05755"
+  },
+  {
+    "file": "iphone-6.3/01-gear-detail.png",
+    "position": 1,
+    "title": "Keep tabs on your gear",
+    "width": 1206,
+    "height": 2622,
+    "source": "captures/iphone-6.3/02-gear-detail.png",
+    "captureSha256": "7fbe30764348ffdaa645fe19cc8ecf03a56953dd6ec662f4c48c7088f260934e",
+    "sha256": "e5b0ccab414dc5a0e0f119de10ef4dd38f2845e1d2aac5102e0941582901daa4"
+  },
+  {
+    "file": "iphone-6.3/02-sun-and-moon.png",
+    "position": 2,
+    "title": "Time the golden hour",
+    "width": 1206,
+    "height": 2622,
+    "source": "captures/iphone-6.3/05-sun-and-moon.png",
+    "captureSha256": "6a2a6b409cc5ab7cb6b6fa182923155b936c1095ba0cc2dc4fb78ca4bbe4c45f",
+    "sha256": "1ecc8115141f01454cb53755160733e5610ae4edadebe869701c2fa5137491da"
+  },
+  {
+    "file": "iphone-6.3/03-light-meter.png",
+    "position": 3,
+    "title": "Dial in exposure",
+    "width": 1206,
+    "height": 2622,
+    "source": "captures/iphone-6.3/07-light-meter.png",
+    "captureSha256": "1f18914192b31138357275bac70e0e12869176616239f6ed95ca78c2bea56ef1",
+    "sha256": "0f468880f57988c7c4e0f1bdca651646a0fc127821d16b9d10d3cf0b6f5f21f9"
+  },
+  {
+    "file": "iphone-6.3/04-shoot-detail.png",
+    "position": 4,
+    "title": "Pack with a checklist",
+    "width": 1206,
+    "height": 2622,
+    "source": "captures/iphone-6.3/04-shoot-detail.png",
+    "captureSha256": "d0bf39ae6a25c09ed47e327d3cdabe0ed9dbfbc88dcba04a59d886cb2ffea1ee",
+    "sha256": "5a0d6392c2427db6ef97dc3d8f1b3c59fa29c3e56ec37ace5a2af09a6b5b8cc1"
+  },
+  {
+    "file": "iphone-6.3/05-inventory.png",
+    "position": 5,
+    "title": "Track your kit’s value",
+    "width": 1206,
+    "height": 2622,
+    "source": "captures/iphone-6.3/01-inventory.png",
+    "captureSha256": "8e829fe2444c4ceabbbda318a6d15ba0c3eab8c74b14c011a53a920c7745b424",
+    "sha256": "5b21085a50544068e17580778302a810d2bd2180948d73a9bf941f299ea973ef"
+  },
+  {
+    "file": "iphone-6.3/06-depth-of-field.png",
+    "position": 6,
+    "title": "Check depth of field",
+    "width": 1206,
+    "height": 2622,
+    "source": "captures/iphone-6.3/09-depth-of-field.png",
+    "captureSha256": "d34795750587ffba13e10fc5e7b06b5be8deef36962f1aee2b0ca9a74e6a9fc8",
+    "sha256": "10c8bdbab49e9c9d3ba70692fe33777fc5a2851bb28673e77d60f1967ee160de"
+  },
+  {
+    "file": "iphone-6.3/07-milky-way.png",
+    "position": 7,
+    "title": "Find a dark night",
+    "width": 1206,
+    "height": 2622,
+    "source": "captures/iphone-6.3/10-milky-way.png",
+    "captureSha256": "8e91991ab2d9191b7f9e3cc6bdcac8c09f402d8af5f172cc6b506d5a9713ee0c",
+    "sha256": "afcfbf0b2f92d681cbf0e8e235484ee325c7a06fb478d541549022a655bc4a2a"
+  },
+  {
+    "file": "iphone-6.3/08-shoots.png",
+    "position": 8,
+    "title": "Plan your next shoot",
+    "width": 1206,
+    "height": 2622,
+    "source": "captures/iphone-6.3/03-shoots.png",
+    "captureSha256": "763c25b406ec4a6be744677ddc14c951951109dc18b7b89b02bc3d4ddeb0dbde",
+    "sha256": "13ecd85d675c72171a4049f1d05cb3c15ad05ea296457307f20442e885ee70d9"
+  },
+  {
+    "file": "iphone-6.3/09-film-rolls.png",
+    "position": 9,
+    "title": "Log each roll of film",
+    "width": 1206,
+    "height": 2622,
+    "source": "captures/iphone-6.3/08-film-rolls.png",
+    "captureSha256": "ceef7418ba50f632a949737dae11092eb476949dfe721916639329eda23a6ecd",
+    "sha256": "c6e222ad67d501e42124eca456577ec7beb5bdd4d1215ca62cdea8dcc805706e"
+  },
+  {
+    "file": "iphone-6.3/10-tools.png",
+    "position": 10,
+    "title": "13 tools for the field",
+    "width": 1206,
+    "height": 2622,
+    "source": "captures/iphone-6.3/06-tools.png",
+    "captureSha256": "f61daf98d5c34600ab177f00b70d936468e0061f967d68ab9318a80f645a813c",
+    "sha256": "62a6cf1f4dfd6983d90bc1f76d5614506d7208a8c1129490ea541f2e8f0d1eab"
+  },
+  {
+    "file": "ipad-13/01-gear-detail.png",
+    "position": 1,
+    "title": "Keep tabs on your gear",
+    "width": 2064,
+    "height": 2752,
+    "source": "captures/ipad-13/02-gear-detail.png",
+    "captureSha256": "29ec0feeb7171e7622553c90870ad367417350056ef9fd722dd205625124c14d",
+    "sha256": "88a6517016e6fb9ff77574b9d932de74bedba629599ab521493772a83f1ef4c3"
+  },
+  {
+    "file": "ipad-13/02-sun-and-moon.png",
+    "position": 2,
+    "title": "Time the golden hour",
+    "width": 2064,
+    "height": 2752,
+    "source": "captures/ipad-13/05-sun-and-moon.png",
+    "captureSha256": "e960d1e82dc8b6417d46ac14531a3d5fcb0422038161e0013128c6f4f193650e",
+    "sha256": "81097e631cef0142357503ba50ddb6ec3f1910e8e6c82f7ae765ef9652fa2c5d"
+  },
+  {
+    "file": "ipad-13/03-light-meter.png",
+    "position": 3,
+    "title": "Dial in exposure",
+    "width": 2064,
+    "height": 2752,
+    "source": "captures/ipad-13/07-light-meter.png",
+    "captureSha256": "58d466140cbe435ca1d57380d35e51e04dbc70179a541f4ccff764c5edcd3089",
+    "sha256": "fecd607ca600ba43c4e3596d7dd58cf7cf2692862ada02294e7749416a50a14c"
+  },
+  {
+    "file": "ipad-13/04-shoot-detail.png",
+    "position": 4,
+    "title": "Pack with a checklist",
+    "width": 2064,
+    "height": 2752,
+    "source": "captures/ipad-13/04-shoot-detail.png",
+    "captureSha256": "f6e8421e95ab609666b714fe41698833ba16628e32f3bfac7eba4064baa0412b",
+    "sha256": "aae86efb9cc1a76e9905e07aaaacadc9a452786e3622f68bee05febf005390a6"
+  },
+  {
+    "file": "ipad-13/05-inventory.png",
+    "position": 5,
+    "title": "Track your kit’s value",
+    "width": 2064,
+    "height": 2752,
+    "source": "captures/ipad-13/01-inventory.png",
+    "captureSha256": "621882e25a0b786488a9a89816a6565b440f651c0bb5b959aa7c90e33cc9928b",
+    "sha256": "9918bce60b556c31230c19399b1634c9081f4bd336b48175afb7a675b942d69e"
+  },
+  {
+    "file": "ipad-13/06-depth-of-field.png",
+    "position": 6,
+    "title": "Check depth of field",
+    "width": 2064,
+    "height": 2752,
+    "source": "captures/ipad-13/09-depth-of-field.png",
+    "captureSha256": "11982ad48fcda0f2fca80d52269cc6c3498e87c0116b932ff20439d4bad1bc2d",
+    "sha256": "6ecbe5f817a2b57ab2d56047ef9a3d0737ad8f4f5015ef9d74df4dad67476023"
+  },
+  {
+    "file": "ipad-13/07-milky-way.png",
+    "position": 7,
+    "title": "Find a dark night",
+    "width": 2064,
+    "height": 2752,
+    "source": "captures/ipad-13/10-milky-way.png",
+    "captureSha256": "dd706012c9493aad029533f95ae67456cc6867dae36d4094af2106e1cbafc5eb",
+    "sha256": "5339019b21925af7022bcaab5d037e821251f1bb1ccb60e134dd92425c1622f8"
+  },
+  {
+    "file": "ipad-13/08-shoots.png",
+    "position": 8,
+    "title": "Plan your next shoot",
+    "width": 2064,
+    "height": 2752,
+    "source": "captures/ipad-13/03-shoots.png",
+    "captureSha256": "fa07571d8d100d5153359900fb9ccc43931b682d184d0c6441ffb7aa517b2948",
+    "sha256": "ac2bbae30b4593ca92929e58ef1a0784041710539739037ecedee15074a33e94"
+  },
+  {
+    "file": "ipad-13/09-film-rolls.png",
+    "position": 9,
+    "title": "Log each roll of film",
+    "width": 2064,
+    "height": 2752,
+    "source": "captures/ipad-13/08-film-rolls.png",
+    "captureSha256": "444e23f99dcd9b8182a7de970715b7ee4e0317f7058e1b83c58c79389a3e5c6f",
+    "sha256": "9e267d29c585be99fe30425a3d0b0d9ad5c1e0d377610f31cead4947d09c0078"
+  },
+  {
+    "file": "ipad-13/10-tools.png",
+    "position": 10,
+    "title": "13 tools for the field",
+    "width": 2064,
+    "height": 2752,
+    "source": "captures/ipad-13/06-tools.png",
+    "captureSha256": "90fb7d76fcc5de454d21b921ee580f647cb82cc0d4ac5661ff71d6936fc78896",
+    "sha256": "da932ba3513c58717e97345abf21389dedccf79fed7bc63beb72b3dd8ee2a536"
+  }
+]

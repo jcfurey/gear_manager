@@ -10,12 +10,12 @@ protection (Settings → Branches → `main` → Require status checks → `CI r
 | Job | Runner | What it checks | When |
 |---|---|---|---|
 | Detect changes | Linux | Whether anything besides docs changed. Docs-only changes skip the macOS jobs | Always |
-| Conventions and lint | Linux | `Tools/ci/check_conventions.py`, actionlint on the workflows, ShellCheck and Python syntax on the CI scripts | Always; the macOS jobs wait for it |
+| Conventions and lint | Linux | Project conventions, the saved App Store images and manifests, actionlint, ShellCheck and script syntax | Always. The macOS jobs wait for it. |
 | Foundation tests (Linux) | Linux, in the official Swift image | The Foundation-only unit tests (photography math, film and format catalogs) built with Swift for Linux | App changes |
 | Build and unit tests | macOS | Builds the app and both test targets with **warnings as errors**, then runs the unit tests with coverage | App changes |
 | Release build (device) | macOS | The Release configuration for a device, unsigned: what an archive compiles | App changes |
 | UI tests (iPhone, iPad) | macOS | The XCUITest suite on an iPhone and an iPad simulator, including the accessibility audit of each tab | App changes on pull requests, `main`, and manual runs |
-| Screenshots (iphone-6.9, ipad-13) | macOS | Captures the App Store screenshots from a fictional library on an iPhone 17 Pro Max and an iPad Pro 13-inch, checks their sizes, and uploads them as artifacts (`marketing/README.md`) | Manual runs with `screenshots` ticked |
+| Screenshots (iphone-6.3, iphone-6.9, ipad-13) | macOS | Captures ten views of a fictional library on iPhone 17, iPhone 17 Pro Max and iPad Pro 13-inch. Checks the images and saves them as artifacts for the [artwork scripts](../marketing/README.md). | Manual runs with `screenshots` ticked |
 | CI result | Linux | Sums up the jobs above | Always |
 
 Each macOS job writes a summary on the run page (errors and warnings with file and line, test

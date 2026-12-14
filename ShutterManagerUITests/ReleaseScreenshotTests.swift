@@ -9,6 +9,7 @@
 //
 
 import XCTest
+import UIKit
 
 final class ReleaseScreenshotTests: XCTestCase {
     @MainActor
@@ -21,6 +22,12 @@ final class ReleaseScreenshotTests: XCTestCase {
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
             "-darkModePreference", "dark", "-hapticFeedback", "NO"
         ]
+        // The illustration is a UI-test resource. The app gets a normal gallery photo.
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "northwind", withExtension: "png"))
+        let photo = try XCTUnwrap(UIImage(contentsOfFile: url.path)?.jpegData(compressionQuality: 0.6))
+        let encoded = photo.base64EncodedString()
+        XCTAssertLessThan(encoded.utf8.count, 170_000, "Leave room for Xcode's launch environment")
+        app.launchEnvironment["RELEASE_SCREENSHOT_CAMERA"] = encoded
         app.launch()
         defer { app.terminate() }
 
@@ -31,6 +38,7 @@ final class ReleaseScreenshotTests: XCTestCase {
 
         body.tap()
         XCTAssertTrue(app.navigationBars["Northwind NW-45 Mirrorless"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.images["Photo of Northwind NW-45 Mirrorless"].waitForExistence(timeout: 5))
         capture("02-gear-detail")
 
         selectTab("Shoots", in: app)
@@ -51,14 +59,26 @@ final class ReleaseScreenshotTests: XCTestCase {
         reveal(sunAndMoon, in: app)
         sunAndMoon.tap()
         XCTAssertTrue(app.navigationBars["Sun & Moon"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Sunrise")).firstMatch
-            .waitForExistence(timeout: 10), "The planner has worked out the day")
+        // Sunrise is below the lazy form's visible rows on a 6.3-inch phone. The chart
+        // header appears once the same calculation finishes, without scrolling the shot.
+        XCTAssertTrue(app.staticTexts["Altitude"].firstMatch.waitForExistence(timeout: 10),
+                      "The planner has worked out the day")
         capture("05-sun-and-moon")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         let depthOfField = app.buttons["tool.depthOfField"].firstMatch
         reveal(depthOfField, in: app)
         capture("06-tools")
+        tap(depthOfField, toShow: app.textFields["dof.focalLength"].firstMatch)
+        capture("09-depth-of-field")
+        goBack(to: "Tools", in: app)
+
+        let milkyWay = app.buttons["tool.nightSky"].firstMatch
+        reveal(milkyWay, in: app)
+        tap(milkyWay, toShow: app.navigationBars["Milky Way"])
+        XCTAssertTrue(app.staticTexts["Coming Nights"].firstMatch.waitForExistence(timeout: 10))
+        capture("10-milky-way")
+        goBack(to: "Tools", in: app)
 
         selectTab("Light Meter", in: app)
         XCTAssertTrue(app.navigationBars["Light Meter"].waitForExistence(timeout: 5))

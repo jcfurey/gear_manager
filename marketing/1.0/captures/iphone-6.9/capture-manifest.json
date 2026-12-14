@@ -1,0 +1,82 @@
+[
+  {
+    "file": "01-inventory.png",
+    "width": 1320,
+    "height": 2868,
+    "sha256": "9c7cb7eb9010ec5d16884b1025cb1cd2db66239a1d56aa2ec82861086b61dcad",
+    "device": "iPhone 18 Pro Max",
+    "capturedAt": 1797222365.603
+  },
+  {
+    "file": "02-gear-detail.png",
+    "width": 1320,
+    "height": 2868,
+    "sha256": "37f44f1bc7d4027f3725810999df8c7e0305d318f9bfe0bf581828f92677719a",
+    "device": "iPhone 18 Pro Max",
+    "capturedAt": 1797222371.491
+  },
+  {
+    "file": "03-shoots.png",
+    "width": 1320,
+    "height": 2868,
+    "sha256": "33945b1afa4b354db8fc87524be098e54811c18dc324a8537e5b8cce25003df9",
+    "device": "iPhone 18 Pro Max",
+    "capturedAt": 1797222377.124
+  },
+  {
+    "file": "04-shoot-detail.png",
+    "width": 1320,
+    "height": 2868,
+    "sha256": "1a653e46c6952dba032e32e7256d03deb63a299de7c1b7f4711237933d0dd0ca",
+    "device": "iPhone 18 Pro Max",
+    "capturedAt": 1797222386.842
+  },
+  {
+    "file": "05-sun-and-moon.png",
+    "width": 1320,
+    "height": 2868,
+    "sha256": "dbd3c96a2ba25ed97c4ac63860cd797a35b3cb224b876c1fd389e540b1f1a0f0",
+    "device": "iPhone 18 Pro Max",
+    "capturedAt": 1797222396.727
+  },
+  {
+    "file": "06-tools.png",
+    "width": 1320,
+    "height": 2868,
+    "sha256": "20d0b6eade140fe322158d40eacb60abc6546b5e50f739474e1103669965e045",
+    "device": "iPhone 18 Pro Max",
+    "capturedAt": 1797222400.082
+  },
+  {
+    "file": "07-light-meter.png",
+    "width": 1320,
+    "height": 2868,
+    "sha256": "49fff9fe648fd2b704e15e6a4e1085ac1d77d74a9054de5190196c431932a38d",
+    "device": "iPhone 18 Pro Max",
+    "capturedAt": 1797222434.846
+  },
+  {
+    "file": "08-film-rolls.png",
+    "width": 1320,
+    "height": 2868,
+    "sha256": "daafa4c2d6fc8c838447aa9d8c6d0f0d583392d5f431f27884dfa4133382dfac",
+    "device": "iPhone 18 Pro Max",
+    "capturedAt": 1797222440.629
+  },
+  {
+    "file": "09-depth-of-field.png",
+    "width": 1320,
+    "height": 2868,
+    "sha256": "9488866a4dec32ff84b0dcbae5db2d8096d180ec466076ca8432d2541c353e13",
+    "device": "iPhone 18 Pro Max",
+    "capturedAt": 1797222408.43
+  },
+  {
+    "file": "10-milky-way.png",
+    "width": 1320,
+    "height": 2868,
+    "sha256": "335eb82903e576f9fdce5aa0bc150a116f7429dc2c54640c016d784c1acd9024",
+    "device": "iPhone 18 Pro Max",
+    "capturedAt": 1797222421.921
+  }
+]
