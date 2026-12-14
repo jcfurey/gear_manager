@@ -253,6 +253,7 @@ struct PlacePickerView: View {
                         LabeledContent("Time Zone", value: timeZoneIdentifier)
                     }
                     Toggle("Save to My Places", isOn: $saveToPlaces)
+                        .accessibilityIdentifier("saveToMyPlacesToggle")
                 }
             }
         }

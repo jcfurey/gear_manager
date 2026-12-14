@@ -107,8 +107,9 @@ enum ReleaseScreenshotData {
 
         // MARK: Places, kits, templates, recipes
 
-        context.insert(SavedPlace(name: place.name, coordinate: place.coordinate, timeZoneIdentifier: place.timeZoneIdentifier,
-                                  notes: "Sunrise through the arch. Arrive an hour early."))
+        let mesaArch = SavedPlace(name: place.name, coordinate: place.coordinate, timeZoneIdentifier: place.timeZoneIdentifier,
+                                  notes: "Sunrise through the arch. Arrive an hour early.")
+        context.insert(mesaArch)
         let landscape = Kit(name: "Landscape", notes: "Pack the ND and remote.", symbol: "mountain.2")
         let wedding = Kit(name: "Wedding", notes: "Two batteries per body.", symbol: "heart")
         context.insert(landscape)
@@ -195,7 +196,7 @@ enum ReleaseScreenshotData {
         // Per-device tool state, as someone part-way through using the app would have it.
         let defaults = UserDefaults.standard
         let tools = Constants.UserDefaultsKeys.toolValuesPrefix
-        defaults.set(place.stored, forKey: tools + "sky.place")
+        defaults.set(mesaArch.id.uuidString, forKey: Constants.UserDefaultsKeys.plannerPlaceID)
         defaults.set("manual", forKey: tools + "meter.source")
         defaults.set(14.0, forKey: tools + "meter.manualEV")
         defaults.set("aperture", forKey: tools + "meter.priority")

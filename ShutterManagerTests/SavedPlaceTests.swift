@@ -27,18 +27,65 @@ struct SavedPlaceTests {
                    timeZoneIdentifier: "America/Denver", notes: "Sunrise through the arch")
     }
 
-    @Test func placeValueRoundTripsThroughStorage() throws {
+    @Test func placeFormatsCoordinatesAndUsesItsOwnTimeZone() {
         let value = PlaceValue(name: "Home", coordinate: GeoCoordinate(latitude: -33.9, longitude: 151.2),
                                timeZoneIdentifier: "Australia/Sydney", savedPlaceID: UUID())
-        let decoded = try #require(PlaceValue(stored: value.stored))
-        #expect(decoded == value)
-        #expect(decoded.timeZone.identifier == "Australia/Sydney")
-        #expect(PlaceValue(stored: "") == nil)
-        #expect(PlaceValue(stored: "{}") == nil)
-        let offTheGlobe = PlaceValue(name: "Nowhere", coordinate: GeoCoordinate(latitude: 120, longitude: 0))
-        #expect(PlaceValue(stored: offTheGlobe.stored) == nil)
+        #expect(value.timeZone.identifier == "Australia/Sydney")
         #expect(value.coordinateText == "33.9000° S, 151.2000° E")
         #expect(PlaceValue(name: "x", coordinate: GeoCoordinate(latitude: 0, longitude: 0)).timeZone == .current)
+    }
+
+    @Test(arguments: ["Current Location", "Pin on map"])
+    func unsavedSelectionsStayInMemoryOnly(name: String) {
+        let suite = "tests.\(UUID())"
+        let defaults = TestSupport.makeDefaults(suite)
+        let saved = samplePlace()
+        let picked = PlaceValue(name: name, coordinate: GeoCoordinate(latitude: 40, longitude: -81))
+        var planner = PlannerPlaceSelection(defaults: defaults)
+        planner.select(saved.value)
+        planner.select(picked)
+        #expect(planner.place(in: [saved]) == picked)
+        #expect(defaults.persistentDomain(forName: suite)?.isEmpty != false)
+        #expect(PlannerPlaceSelection(defaults: defaults).place(in: [saved]) == nil)
+        planner.select(nil)
+        #expect(planner.place(in: [saved]) == nil)
+    }
+
+    @Test func savedSelectionsResolveByIDAgainstTheCurrentLibrary() {
+        let defaults = TestSupport.makeDefaults()
+        let place = samplePlace()
+        var planner = PlannerPlaceSelection(defaults: defaults)
+        planner.select(place.value)
+        #expect(defaults.string(forKey: Constants.UserDefaultsKeys.plannerPlaceID) == place.id.uuidString)
+        let reopened = PlannerPlaceSelection(defaults: defaults)
+        place.name = "Updated name"
+        #expect(reopened.place(in: [place]) == place.value)
+        #expect(reopened.place(in: []) == nil)
+        place.latitude = 120
+        #expect(reopened.place(in: [place]) == nil)
+    }
+
+    @Test func migrationDiscardsOldCoordinatesAndKeepsOnlyAnExplicitlySavedID() {
+        let defaults = TestSupport.makeDefaults()
+        let legacyKey = "tools.values.sky.place"
+        let place = samplePlace()
+        let current = """
+        {"name":"Current Location","coordinate":{"latitude":40,"longitude":-81},"timeZoneIdentifier":""}
+        """
+        for oldValue in [current, "damaged JSON"] {
+            defaults.set(oldValue, forKey: legacyKey)
+            PlannerPlaceSelection.migrateLegacyPlace(in: defaults)
+            #expect(defaults.object(forKey: legacyKey) == nil)
+            #expect(defaults.object(forKey: Constants.UserDefaultsKeys.plannerPlaceID) == nil)
+        }
+        let saved = """
+        {"name":"Old name","coordinate":{"latitude":40,"longitude":-81},"savedPlaceID":"\(place.id.uuidString)"}
+        """
+        defaults.set(saved, forKey: legacyKey)
+        PlannerPlaceSelection.migrateLegacyPlace(in: defaults)
+        PlannerPlaceSelection.migrateLegacyPlace(in: defaults)
+        #expect(defaults.object(forKey: legacyKey) == nil)
+        #expect(PlannerPlaceSelection(defaults: defaults).place(in: [place]) == place.value)
     }
 
     @Test func placesRoundTripThroughJSON() async throws {

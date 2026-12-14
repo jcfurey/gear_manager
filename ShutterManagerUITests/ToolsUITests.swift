@@ -68,6 +68,29 @@ final class ToolsUITests: XCTestCase {
     }
 
     @MainActor
+    func testUnsavedPlaceIsSharedBetweenPlannersUntilRelaunch() {
+        let sun = app.buttons["tool.sunAndMoon"].firstMatch
+        reveal(sun, in: app)
+        tap(sun, toShow: app.navigationBars["Sun & Moon"])
+        chooseTypedPlace(latitude: "51.5", longitude: "-0.12", save: false, in: app)
+        goBack(to: "Tools", in: app)
+
+        let milkyWay = app.buttons["tool.nightSky"].firstMatch
+        reveal(milkyWay, in: app)
+        tap(milkyWay, toShow: app.navigationBars["Milky Way"])
+        let forecast = app.buttons["showCloudForecastButton"].firstMatch
+        XCTAssertTrue(forecast.waitForExistence(timeout: 5), "The second planner has the same place")
+
+        app.terminate()
+        app.launch()
+        selectTab("Tools", in: app)
+        reveal(milkyWay, in: app)
+        tap(milkyWay, toShow: app.navigationBars["Milky Way"])
+        XCTAssertTrue(app.staticTexts["Choose a Place"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(forecast.exists, "There is no previous location to forecast after relaunch")
+    }
+
+    @MainActor
     func testCreateARecipeAndStartItsTimer() throws {
         // Starting a step asks for notification permission the first time.
         addUIInterruptionMonitor(withDescription: "Notifications") { alert in

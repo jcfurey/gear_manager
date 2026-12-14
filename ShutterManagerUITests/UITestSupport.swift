@@ -210,9 +210,20 @@ extension XCTestCase {
                       file: file, line: line)
     }
 
+    /// SwiftUI can expose the entire form row as a switch. Tapping the label in the middle
+    /// of that row sometimes leaves the switch on, especially with a keyboard showing.
+    func turnOff(_ toggle: XCUIElement, in app: XCUIApplication, file: StaticString = #file, line: UInt = #line) {
+        reveal(toggle, in: app, file: file, line: line)
+        XCTAssertEqual(toggle.value as? String, "1", file: file, line: line)
+        let trailing = toggle.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
+        trailing.withOffset(CGVector(dx: -min(44, toggle.frame.width / 2), dy: 0)).tap()
+        let off = expectation(for: NSPredicate(format: "value == %@", "0"), evaluatedWith: toggle)
+        wait(for: [off], timeout: 5)
+    }
+
     /// Chooses a place for a planner from typed coordinates, starting on a screen with the place
     /// row and ending back on it. Typed, so it needs no location permission and no network.
-    func chooseTypedPlace(latitude: String, longitude: String, in app: XCUIApplication,
+    func chooseTypedPlace(latitude: String, longitude: String, save: Bool = true, in app: XCUIApplication,
                           file: StaticString = #file, line: UInt = #line) {
         let findOnMap = app.buttons["findOnMapButton"].firstMatch
         tap(app.buttons["placeRow"].firstMatch, toShow: findOnMap, file: file, line: line)
@@ -224,6 +235,9 @@ extension XCTestCase {
         reveal(useCoordinates, in: app, file: file, line: line)
         XCTAssertTrue(useCoordinates.isEnabled, "Typed coordinates should be accepted", file: file, line: line)
         useCoordinates.tap()
+        if !save {
+            turnOff(app.switches["saveToMyPlacesToggle"].firstMatch, in: app, file: file, line: line)
+        }
         let use = app.buttons["usePlaceButton"].firstMatch
         XCTAssertTrue(use.waitForExistence(timeout: 5), file: file, line: line)
         XCTAssertTrue(use.isEnabled, "A picked place can be used", file: file, line: line)

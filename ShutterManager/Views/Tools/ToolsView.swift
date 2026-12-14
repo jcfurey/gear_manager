@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 /// Every calculator, in the order the Tools tab lists them.
 enum Tool: String, CaseIterable, Identifiable, Hashable {
@@ -91,15 +92,15 @@ enum Tool: String, CaseIterable, Identifiable, Hashable {
     }
 
     @MainActor @ViewBuilder
-    var destination: some View {
+    func destination(plannerPlace: Binding<PlaceValue?>) -> some View {
         switch self {
         case .equivalentExposure: EquivalentExposureView()
         case .ndFilter: NDFilterView()
         case .sunnySixteen: SunnySixteenView()
         case .depthOfField: DepthOfFieldView()
         case .fieldOfView: FieldOfViewView()
-        case .sunAndMoon: SunMoonView()
-        case .nightSky: NightSkyView()
+        case .sunAndMoon: SunMoonView(place: plannerPlace)
+        case .nightSky: NightSkyView(place: plannerPlace)
         case .astro: AstroView()
         case .timeLapse: TimeLapseView()
         case .flash: FlashView()
@@ -112,6 +113,8 @@ enum Tool: String, CaseIterable, Identifiable, Hashable {
 
 struct ToolsView: View {
     @Environment(AppNavigation.self) private var navigation
+    @Query private var places: [SavedPlace]
+    @State private var planner = PlannerPlaceSelection()
     private let timers = ToolTimers.shared
 
     var body: some View {
@@ -143,7 +146,8 @@ struct ToolsView: View {
             }
             .navigationTitle("Tools")
             .navigationDestination(for: Tool.self) { tool in
-                tool.destination
+                tool.destination(plannerPlace: Binding(get: { planner.place(in: places) },
+                                                       set: { planner.select($0) }))
             }
             .navigationDestination(for: RunningTimerDestination.self) { destination in
                 switch destination {

@@ -12,7 +12,7 @@ import Foundation
 enum PrivacyPolicy {
     static let appName = "Shutter Manager"
     static let contactEmail = "jcfurey@furey-labs.com"
-    static let lastUpdated = "November 10, 2026"
+    static let lastUpdated = "December 13, 2026"
 
     struct Section: Hashable {
         let title: String
@@ -48,8 +48,8 @@ enum PrivacyPolicy {
             • Gear photos are resized before they're stored, and their location data is removed.
             """),
         Section(title: "Location and Maps", body: """
-            • Your location is read only when you tap "Use My Location" in the sun, moon and Milky Way planners, and only while the app is open. It's used on your device to work out sun and moon times, and isn't stored unless you save it as a place. It leaves your device only for the cloud forecast, if you turn that on.
-            • Places you save, and the places of your shoots, sync to your private iCloud database with the rest of your library.
+            • Shutter Manager reads your location only when you tap "Use My Location" in a sky planner or while editing a shoot, and only while the app is open. The planners use it on your device to work out sun, moon and Milky Way times. Unsaved selections stay in memory for the session.
+            • Saving a place or a shoot with a location saves its coordinates in your library. These sync to your private iCloud database when iCloud is on. The planners remember a saved place by its ID.
             • Maps, place search and place names come from Apple Maps (MapKit). Searches you type, and the points you pick on the map, are sent to Apple to find places and their names.
             • The cloud forecast is off until you turn it on, in a planner, on a shoot or in Settings. While it's on, the planners and your coming shoots get the forecast for the place they show from Apple Weather (WeatherKit): that place's position, rounded to about a kilometre, is sent to Apple. That includes your own location when it's the place you chose with "Use My Location". Apple says it uses the position only to provide the forecast and doesn't link it to you. Forecasts are kept only while the app is open, never stored or synced. Turn it off in Settings at any time.
             """),

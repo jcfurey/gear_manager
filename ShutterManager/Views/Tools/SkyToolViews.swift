@@ -10,16 +10,6 @@ import SwiftUI
 import Charts
 import MapKit
 
-private typealias ToolKey = Constants.UserDefaultsKeys
-
-/// The device-local key for the place the sky planners share.
-private let plannerPlaceKey = ToolKey.toolValuesPrefix + "sky.place"
-
-/// A binding that reads and writes a stored place.
-private func placeBinding(_ stored: Binding<String>) -> Binding<PlaceValue?> {
-    Binding(get: { PlaceValue(stored: stored.wrappedValue) }, set: { stored.wrappedValue = $0?.stored ?? "" })
-}
-
 /// Times in a place's time zone. Shared with the cloud forecast's rows.
 extension Date {
     func time(in zone: TimeZone) -> String {
@@ -69,7 +59,7 @@ private func durationText(_ seconds: TimeInterval) -> String {
 // MARK: - Sun and moon
 
 struct SunMoonView: View {
-    @AppStorage(plannerPlaceKey) private var storedPlace = ""
+    @Binding var place: PlaceValue?
     @State private var date = Date()
     @State private var day: SkyDay?
     @State private var samples: [SkySample] = []
@@ -90,10 +80,9 @@ struct SunMoonView: View {
     }
 
     var body: some View {
-        let place = PlaceValue(stored: storedPlace)
         Form {
             Section {
-                PlaceRow(place: placeBinding($storedPlace))
+                PlaceRow(place: $place)
                 DateStepperRow(date: $date, timeZone: place?.timeZone ?? .current)
             }
             if let place {
@@ -420,7 +409,7 @@ private struct SkyDirectionsMap: View {
 // MARK: - Milky Way
 
 struct NightSkyView: View {
-    @AppStorage(plannerPlaceKey) private var storedPlace = ""
+    @Binding var place: PlaceValue?
     @State private var nights: [NightSky] = []
     @State private var computedFor: PlaceValue?
 
@@ -429,10 +418,9 @@ struct NightSkyView: View {
     static let nightCount = 21
 
     var body: some View {
-        let place = PlaceValue(stored: storedPlace)
         Form {
             Section {
-                PlaceRow(place: placeBinding($storedPlace))
+                PlaceRow(place: $place)
             } footer: {
                 Text("Dark hours are astronomical night with the moon down. The core counts once it's 10° above the horizon.")
             }

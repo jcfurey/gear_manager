@@ -40,9 +40,49 @@ final class SavedPlace {
     }
 }
 
-/// A place as the planners use it: saved, picked on the map, or the current location. Stored per
-/// device (the planner remembers its last place) as JSON.
-struct PlaceValue: Codable, Hashable, Sendable {
+/// The sky planners share a selection for the session. Only an explicit save lets the place
+/// survive a relaunch, and then the coordinates come from the live library.
+struct PlannerPlaceSelection {
+    private typealias Keys = Constants.UserDefaultsKeys
+    private let defaults: UserDefaults
+    private var savedPlaceID: UUID?
+    private var temporaryPlace: PlaceValue?
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        savedPlaceID = defaults.string(forKey: Keys.plannerPlaceID).flatMap(UUID.init(uuidString:))
+    }
+
+    func place(in places: [SavedPlace]) -> PlaceValue? {
+        guard let savedPlaceID else { return temporaryPlace }
+        guard let place = places.first(where: { $0.id == savedPlaceID }), place.coordinate.isValid else { return nil }
+        return place.value
+    }
+
+    mutating func select(_ place: PlaceValue?) {
+        savedPlaceID = place?.savedPlaceID
+        temporaryPlace = savedPlaceID == nil ? place : nil
+        if let savedPlaceID {
+            defaults.set(savedPlaceID.uuidString, forKey: Keys.plannerPlaceID)
+        } else {
+            defaults.removeObject(forKey: Keys.plannerPlaceID)
+        }
+    }
+
+    /// Older versions stored the whole place as JSON, including unsaved locations.
+    /// Read just the ID and discard the old value even if it can't be decoded.
+    static func migrateLegacyPlace(in defaults: UserDefaults) {
+        struct LegacyPlace: Decodable { let savedPlaceID: UUID }
+        guard defaults.object(forKey: Keys.legacyPlannerPlace) != nil else { return }
+        defer { defaults.removeObject(forKey: Keys.legacyPlannerPlace) }
+        guard let json = defaults.string(forKey: Keys.legacyPlannerPlace),
+              let place = try? JSONDecoder().decode(LegacyPlace.self, from: Data(json.utf8)) else { return }
+        defaults.set(place.savedPlaceID.uuidString, forKey: Keys.plannerPlaceID)
+    }
+}
+
+/// A place as the planners use it: saved, picked on the map, or the current location.
+struct PlaceValue: Hashable, Sendable {
     var name: String
     var coordinate: GeoCoordinate
     /// "" means the device's time zone.
@@ -63,24 +103,11 @@ struct PlaceValue: Codable, Hashable, Sendable {
         return "\(lat), \(lon)"
     }
 
-    /// JSON for `@AppStorage`; "" when it can't be encoded.
-    var stored: String {
-        (try? JSONEncoder().encode(self)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
-    }
-
     init(name: String, coordinate: GeoCoordinate, timeZoneIdentifier: String = "", savedPlaceID: UUID? = nil) {
         self.name = name
         self.coordinate = coordinate
         self.timeZoneIdentifier = timeZoneIdentifier
         self.savedPlaceID = savedPlaceID
-    }
-
-    /// Decodes `stored`; nil for "" or anything invalid.
-    init?(stored: String) {
-        guard let data = stored.data(using: .utf8),
-              let value = try? JSONDecoder().decode(PlaceValue.self, from: data),
-              value.coordinate.isValid else { return nil }
-        self = value
     }
 
     /// Degrees typed or pasted into a coordinate field; nil when the text isn't a number.

@@ -29,6 +29,8 @@ struct ShutterManagerApp: App {
         }
         #endif
         guard !AppStoreController.isSchemaInitialization else { return }
+        // Remove any location cached by earlier versions even if neither planner is opened.
+        PlannerPlaceSelection.migrateLegacyPlace(in: .standard)
         // Without a delegate, iOS discards notifications delivered while the app is active.
         // Installed before launch finishes.
         UNUserNotificationCenter.current().delegate = NotificationPresentationDelegate.shared

@@ -1,11 +1,13 @@
-No account or sign-in is needed; every feature works as soon as the app opens.
+Shutter Manager is free to use and requires no app account or sign-in.
 
-Camera: used to scan a product barcode (Inventory > + > Scan Barcode) and by the Light Meter tab. Frames are processed on the device and never stored or sent. Without a camera, choose "By Hand" in the Light Meter tab to type a reading.
+The camera scans product barcodes (Inventory > + > Scan Barcode) and powers the Light Meter tab. The app processes frames on the device and never stores or sends them. Without a camera, choose "By Hand" in the Light Meter tab to type a reading.
 
-Location: asked for only when you tap "Use My Location" in Tools > Sun & Moon or Tools > Milky Way, and used only while the app is open. A place can also be chosen on the map or by typing coordinates.
+Tap "Use My Location" in Tools > Sun & Moon, Tools > Milky Way or a shoot's place picker to request location access while the app is open. You can also pick a point on the map or type coordinates. Unsaved places stay in memory. Saved places and shoot locations sync with your library in your private iCloud database.
 
-Notifications: asked for when you turn on Gear Reminders in Settings, start an exposure or development timer, or save a shoot with a golden-hour heads-up.
+Cloud forecasts are off by default. Choose a place in Tools > Sun & Moon and turn on the cloud forecast to see Apple Weather data. When enabled, the app sends the selected location rounded to about a kilometre to Apple Weather (WeatherKit). You can turn forecasts off in Settings.
 
-Barcode lookup: a scanned barcode's number is sent to UPCitemdb (upcitemdb.com) to find the product. Marketplace searches open in the browser. Otherwise only iCloud sync, to the user's private database, and Apple Maps searches leave the device.
+The app asks for notification access when you turn on Gear Reminders in Settings, start an exposure or development timer, or save a shoot with a golden-hour heads-up.
 
-In-app purchases: three consumable tips (Small, Medium and Large Tip) in Settings > Tip Jar. They unlock nothing; every feature is free.
+Barcode lookup sends the barcode number to UPCitemdb (upcitemdb.com) to find the product. Map searches and selected points go to Apple Maps for place names. Marketplace searches open in the browser.
+
+Settings > Tip Jar offers three consumable tips (Small, Medium and Large Tip). Every feature is available without a purchase.
