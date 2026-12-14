@@ -62,6 +62,11 @@ final class DataImportService {
 
     /// Imports an opened file: its records, then (for a package) its photos.
     func apply(_ file: ImportFile, to modelContext: ModelContext, strategy: ImportStrategy) async throws {
+        // A backup can be damaged after it was created. Check each photo before replacing
+        // the library, while the current records and settings are still intact.
+        if strategy == .replace, file.package != nil {
+            try await Task.detached { try file.verifyPhotos() }.value
+        }
         // The records are in, and announced, before the photos start: a replace has just removed
         // what other screens were showing, and they mustn't wait on the photos to hear of it.
         try await apply(file.document, to: modelContext, strategy: strategy)

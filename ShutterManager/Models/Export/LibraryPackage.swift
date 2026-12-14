@@ -261,6 +261,11 @@ final class LibraryPackageFile: Sendable {
                 }
                 photoIndex = index
             } else {
+                // A damaged directory entry for photos.json can hide the index. A genuine
+                // records-only package has no photos in either of these folders.
+                if zip.entries.contains(where: { $0.name.hasPrefix("photos/") || $0.name.hasPrefix("maintenance/") }) {
+                    throw LibraryPackageError.damaged
+                }
                 photoIndex = nil
             }
             entries = found
@@ -282,8 +287,8 @@ final class LibraryPackageFile: Sendable {
         try data(at: photo.path)
     }
 
-    /// Reads every photo through and checks it against its checksum, holding none of them: what a
-    /// backup does before it's listed.
+    /// Checks each photo's checksum without holding it in memory, before listing a backup
+    /// and again before replacing a library.
     func verifyPhotos() throws {
         do {
             for entry in entries.values { try zip.verify(entry) }

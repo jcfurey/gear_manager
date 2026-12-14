@@ -8,8 +8,8 @@
 import Foundation
 
 /// Value-only decoding and validation, shared by import and restore and run away from the UI
-/// actor. Nothing here touches the store: a file is fully read and checked before any record
-/// changes.
+/// actor. Opening a package validates the records and photo index. A replacement also
+/// verifies the photo bytes before writing anything.
 enum ImportDocument {
     /// Reads a file someone chose as far as its records: a library package, whose photos stay
     /// in the file until they're imported, or a JSON export. Told apart by how the file starts,
@@ -171,8 +171,8 @@ struct ImportFile: Sendable {
         package.map { $0.photoIndex != nil } ?? document.includesPhotos
     }
 
-    /// Reads every photo in a package through and checks it against its checksum. What a backup
-    /// does before it's listed; a JSON file's photos were checked by decoding them.
+    /// Checks each photo in a package against its checksum. A JSON file's photos were
+    /// checked by decoding them.
     func verifyPhotos() throws {
         do {
             try package?.verifyPhotos()

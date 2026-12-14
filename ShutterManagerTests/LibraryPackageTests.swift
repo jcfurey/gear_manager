@@ -250,6 +250,13 @@ struct LibraryPackageTests {
         #expect(index.count == 0)
     }
 
+    @Test(arguments: ["photos", "maintenance"])
+    func photosWithoutTheirIndexAreNotARecordsOnlyPackage(folder: String) throws {
+        let scratch = ScratchFile()
+        let url = try scratch.zip([("library.json", Self.manifest), ("\(folder)/\(UUID()).jpg", Self.jpeg)])
+        #expect(throws: LibraryPackageError.damaged) { _ = try Self.open(url) }
+    }
+
     @Test func aPhotoListedTwiceIsWrittenOnce() async throws {
         // A library with doubled records lists the same photo under both copies of its item.
         let scratch = ScratchFile()

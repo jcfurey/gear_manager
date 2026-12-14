@@ -370,6 +370,66 @@ struct PackageExportImportTests {
 
     // MARK: - Backups
 
+    @Test(arguments: [UInt8(2), UInt8(9)])
+    func aDamagedPhotoLeavesTheCurrentLibraryAndSettingsIntact(fill: UInt8) async throws {
+        let directory = try TestSupport.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let defaults = TestSupport.makeDefaults()
+        let appearance = Constants.UserDefaultsKeys.darkModePreference
+        defaults.set("dark", forKey: appearance)
+        let manager = BackupManager(directory: directory, defaults: defaults)
+        let (source, body) = try makeLibrary()
+        try await manager.createBackup(library: LibraryContents(gearItems: [body], developmentRecipes: []))
+        let backup = try #require(manager.availableBackups.first)
+
+        // Damage the second gallery photo or the maintenance photo after backup verification.
+        // The entry still has the correct size and only its checksum reveals the damage.
+        var bytes = try Data(contentsOf: backup.fileURL)
+        let photo = try #require(bytes.range(of: Self.jpeg(fill)))
+        bytes[photo.lowerBound + 64] ^= 1
+        try bytes.write(to: backup.fileURL, options: .atomic)
+
+        let current = try TestSupport.makeContainer()
+        let lens = TestSupport.insertSampleLens(into: current.mainContext)
+        let lensID = lens.id
+        let coverID = lens.appendGalleryPhoto(Self.jpeg(7), in: current.mainContext).id
+        try current.mainContext.save()
+        defaults.set("light", forKey: appearance)
+        let error = await importError { try await manager.restoreBackup(backup, to: current.mainContext) }
+        guard case .corruptedData? = error else {
+            Issue.record("Expected a damaged file error, got \(String(describing: error))")
+            return
+        }
+        let fresh = ModelContext(current)
+        #expect(try fresh.fetch(FetchDescriptor<GearItem>()).map(\.id) == [lensID])
+        #expect(try fresh.fetch(FetchDescriptor<GearPhoto>()).map(\.id) == [coverID])
+        #expect(defaults.string(forKey: appearance) == "light")
+        _ = source
+    }
+
+    @Test func aBackupListedWithPhotosCannotSilentlyRestoreWithoutThem() async throws {
+        let directory = try TestSupport.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let manager = BackupManager(directory: directory, defaults: TestSupport.makeDefaults())
+        try await manager.createBackup(library: .empty)
+        let backup = try #require(manager.availableBackups.first)
+        #expect(backup.includesPhotos == true)
+        let recordsOnly = try await exportPackage([], photos: false)
+        defer { try? FileManager.default.removeItem(at: recordsOnly) }
+        try Data(contentsOf: recordsOnly).write(to: backup.fileURL, options: .atomic)
+
+        let current = try TestSupport.makeContainer()
+        let context = current.mainContext
+        TestSupport.insertSampleLens(into: context)
+        try context.save()
+        let error = await importError { try await manager.restoreBackup(backup, to: context) }
+        guard case .corruptedData? = error else {
+            Issue.record("Expected a damaged file error, got \(String(describing: error))")
+            return
+        }
+        #expect(try context.fetchCount(FetchDescriptor<GearItem>()) == 1)
+    }
+
     @Test func aBackupIsAPackageAndAnOlderJSONBackupStillRestores() async throws {
         let directory = try TestSupport.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }

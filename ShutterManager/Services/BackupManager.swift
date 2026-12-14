@@ -179,6 +179,9 @@ class BackupManager: ObservableObject {
         let url = try resolvedURL(for: metadata)
         guard fileManager.fileExists(atPath: url.path) else { throw BackupError.backupNotFound }
         let file = try await Task.detached { try ImportDocument.open(url) }.value
+        // The user agreed to replace the library with a backup that includes photos.
+        // A missing index mustn't silently turn that into a records-only restore.
+        if metadata.includesPhotos == true, !file.includesPhotos { throw ImportError.corruptedData }
         try await DataImportService(settingsStore: defaults).apply(file, to: modelContext, strategy: .replace)
     }
 
