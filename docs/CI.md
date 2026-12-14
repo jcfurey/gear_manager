@@ -66,6 +66,9 @@ screenshots, logs and the full test report.
   tests in parallel within it; cloned simulators are what tends to be slow and flaky in CI.
 - **UI tests don't run on every branch push.** They're the slowest job. They run on pull requests,
   on `main`, and on demand. They run on iPhone and iPad, since the app supports both.
+  Each device job has 60 minutes for the build, simulator startup, tests and cleanup.
+  The iPad suite has taken over 36 minutes for the tests alone. Xcode still limits each
+  individual test to 600 seconds.
 - **The Release build is a separate job** so it runs alongside the Debug build. It catches code
   that only compiles in Debug or only for the simulator.
 - **The Foundation-only code is also tested on Linux.** `Models/PhotoMath/` and the catalogs must

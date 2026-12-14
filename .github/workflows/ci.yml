@@ -230,7 +230,10 @@ jobs:
        github.ref == 'refs/heads/main' ||
        (github.event_name == 'workflow_dispatch' && inputs.ui_tests))
     runs-on: macos-26
-    timeout-minutes: 45
+    # The iPad suite has needed 36 minutes after setup, leaving too little time for
+    # Xcode to finish the result bundle and the runner to clean up. Each test still
+    # has its own 600-second execution limit.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
