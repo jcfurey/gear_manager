@@ -470,7 +470,7 @@ private struct LoadedRollPicker: View {
                 onPick(roll)
                 dismiss()
             } label: {
-                FilmRollRow(roll: roll)
+                FilmRollRow(roll: roll, showsStatus: false)
             }
         }
         .navigationTitle("Loaded Rolls")

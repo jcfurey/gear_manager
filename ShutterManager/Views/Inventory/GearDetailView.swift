@@ -14,6 +14,7 @@ import UIKit
 struct GearDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     let item: GearItem
 
@@ -40,7 +41,8 @@ struct GearDetailView: View {
             LabelsView(gear: [item.id])
         }
         .navigationTitle(draft?.displayName ?? item.displayName)
-        .navigationBarTitleDisplayMode(.large)
+        // A large single-line title cuts off even ordinary camera names on a phone.
+        .navigationBarTitleDisplayMode(horizontalSizeClass == .compact ? .inline : .large)
         .toolbar {
             if isEditing {
                 ToolbarItem(placement: .cancellationAction) {

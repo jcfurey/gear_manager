@@ -68,11 +68,17 @@ struct PhotoUsageRecorder {
     var recordsShutterCounts = true
     var shoot: ShootChoice = .noShoot
 
-    /// Each group starts as the item the matcher found; anything unsure waits for the user.
-    static func initialAssignments(for summary: PhotoUsageSummary) -> [String: PhotoUsageAssignment] {
+    /// Only the explicit Add Gear flow proposes new items. A serial number alone isn't
+    /// enough to suggest a model, and an ambiguous match still needs a decision.
+    static func initialAssignments(for summary: PhotoUsageSummary,
+                                   suggestNewGear: Bool = false) -> [String: PhotoUsageAssignment] {
         var assignments: [String: PhotoUsageAssignment] = [:]
         for group in summary.groups {
-            if case .item(let id) = group.match { assignments[group.key] = .item(id) }
+            switch group.match {
+            case .item(let id): assignments[group.key] = .item(id)
+            case .unmatched where suggestNewGear && group.model != nil: assignments[group.key] = .new
+            default: break
+            }
         }
         return assignments
     }

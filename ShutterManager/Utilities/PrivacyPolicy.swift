@@ -43,8 +43,9 @@ enum PrivacyPolicy {
         Section(title: "Camera and Photos", body: """
             • The camera is used to scan barcodes and as a light meter. Frames are processed on your device and never stored or sent; the light meter reads only the camera's exposure settings.
             • Photos are chosen with the system photo picker; the app can't see the rest of your library and never saves to it.
-            • "Fill from a Photo" and "Usage from Photos" read the camera and lens details in a photo's metadata on your device. The photos themselves aren't copied or kept.
-            • "Usage from Photos" can also read image files or a folder you choose in the system file picker. It reads only what you choose, and only those details.
+            • "Fill from a Photo", "Add Gear from Photos" and "Usage from Photos" read camera and lens details from photo metadata on your device. The app doesn't keep the photos you use for these tools.
+            • When you match a camera or lens to an inventory item in "Usage from Photos", the app remembers that match on this device for future batches.
+            • "Add Gear from Photos" and "Usage from Photos" can also read image files or a folder you choose in the system file picker. They read only the files you choose.
             • Gear photos are resized before they're stored, and their location data is removed.
             """),
         Section(title: "Location and Maps", body: """

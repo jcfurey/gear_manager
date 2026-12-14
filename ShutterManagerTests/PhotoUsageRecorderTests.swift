@@ -172,6 +172,27 @@ struct PhotoUsageRecorderTests {
 
     // MARK: - Saving
 
+    @Test func addingFromPhotosSuggestsNamedGearAndRespectsExclusions() throws {
+        let context = ModelContext(try TestSupport.makeContainer())
+        let samples = [Self.shot(count: 120), Self.shot(count: 121, minutes: 1),
+                       PhotoUsageSample(bodySerialNumber: "Unknown")]
+        let summary = PhotoUsageSummary(samples: samples, candidates: [])
+        #expect(PhotoUsageRecorder.initialAssignments(for: summary).isEmpty)
+        let suggested = PhotoUsageRecorder.initialAssignments(for: summary, suggestNewGear: true)
+        let body = try #require(summary.cameras.first { $0.model != nil })
+        let lens = try #require(summary.lenses.first)
+        #expect(suggested == [body.key: .new, lens.key: .new])
+        var recorder = PhotoUsageRecorder(summary: summary, assignments: suggested)
+        #expect(recorder.preview(items: []).gearAdded == 2)
+        #expect(try context.fetchCount(FetchDescriptor<GearItem>()) == 0)
+
+        recorder.assignments[body.key] = .leftOut
+        let result = try #require(recorder.save(in: context, items: []))
+        #expect(result.gearAdded == 1)
+        #expect(result.readingsAdded == 0)
+        #expect(try context.fetch(FetchDescriptor<GearItem>()).map(\.gearCategory) == [.lens])
+    }
+
     @Test func matchedGearStartsAssigned() throws {
         let (_, body, lens, summary) = try library()
         let assignments = PhotoUsageRecorder.initialAssignments(for: summary)

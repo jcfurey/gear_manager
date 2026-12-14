@@ -44,6 +44,7 @@ struct InventoryView: View {
     @Query(sort: \GearItem.dateAdded, order: .reverse) private var items: [GearItem]
 
     @State private var showingAddGear = false
+    @State private var addingFromPhotos = false
     @State private var showingCollectionStats = false
     @State private var searchText = ""
     @State private var sortOption: GearSortOption = .recentlyAdded
@@ -113,6 +114,9 @@ struct InventoryView: View {
             .sheet(isPresented: $showingAddGear) {
                 AddGearView(isPresented: $showingAddGear)
             }
+            .sheet(isPresented: $addingFromPhotos) {
+                PhotoUsageView(addingGear: true)
+            }
             .confirmationDialog(
                 "Delete this item?",
                 isPresented: deletionDialogBinding,
@@ -133,10 +137,8 @@ struct InventoryView: View {
     @ViewBuilder
     private func content(_ constants: ResponsiveConstants) -> some View {
         if items.isEmpty {
-            EmptyStateView.noGearItems {
-                HapticFeedbackManager.shared.buttonTap()
-                showingAddGear = true
-            }
+            EmptyStateView.noGearItems(addGear: { showingAddGear = true },
+                                       fromPhotos: { addingFromPhotos = true })
         } else {
             // One filter+search+sort pass per render — as a computed property, displayedItems
             // was independently recomputed by the summary header, the empty check, the value
@@ -345,7 +347,7 @@ struct GearItemCard: View {
             Text(item.displayName)
                 .font(constants.subtitleFont.weight(.semibold))
                 .foregroundColor(.primary)
-                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
 
             // The value sits at the bottom right of every card, so cards line up across the grid
@@ -412,9 +414,7 @@ struct GearItemListRow: View {
                     Text(item.displayName)
                         .font(constants.bodyFont.weight(.semibold))
                         .foregroundColor(.primary)
-                        // Wraps at accessibility text sizes rather than shrinking out of sight.
-                        .lineLimit(constants.dynamicTypeSize.isAccessibilitySize ? 3 : 1)
-                        .minimumScaleFactor(0.8)
+                        .fixedSize(horizontal: false, vertical: true)
                     GearStatusBadges(item: item, constants: constants)
                 }
                 Text(item.listSubtitle ?? item.gearCategory.displayName)

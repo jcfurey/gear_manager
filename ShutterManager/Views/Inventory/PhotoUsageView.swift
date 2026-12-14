@@ -16,6 +16,8 @@ struct PhotoUsageView: View {
     /// The shoot these photos are from: the gear used is added to it. Nil offers to log a new
     /// shoot instead.
     var shoot: Shoot?
+    /// From an empty inventory the goal is to review and add gear the photos identify.
+    var addingGear = false
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -53,7 +55,7 @@ struct PhotoUsageView: View {
                     }
                 }
             }
-            .navigationTitle("Usage from Photos")
+            .navigationTitle(addingGear ? (summary == nil ? "Add Gear from Photos" : "Review Gear") : "Usage from Photos")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -131,12 +133,16 @@ struct PhotoUsageView: View {
                 }
                 #endif
             } header: {
-                Text("Photos to Count")
+                Text(addingGear ? "Photos You Took" : "Photos to Count")
             } footer: {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(shoot == nil
-                         ? "Choose a card's worth of photos, or a whole folder, to see how many shots each body and lens took."
-                         : "Choose this shoot's photos to see how many shots each body and lens took, and add that gear to the shoot.")
+                    if addingGear {
+                        Text("Choose original photos taken with your gear. Review the cameras and lenses we find before you save.")
+                    } else if shoot == nil {
+                        Text("Choose a card's worth of photos, or a whole folder, to see how many shots each body and lens took.")
+                    } else {
+                        Text("Choose this shoot's photos to see how many shots each body and lens took, and add that gear to the shoot.")
+                    }
                     Text("Each photo's camera and lens details are read on this device. The photos aren't copied or kept. A RAW file and a JPEG with the same name count as one shot.")
                     if let pickerMessage {
                         Text(pickerMessage).foregroundStyle(AppColors.badText)
@@ -178,6 +184,11 @@ struct PhotoUsageView: View {
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("photoUsageTotal")
+                if addingGear && !summary.groups.isEmpty {
+                    let count = recorder(for: summary).preview(items: items).gearAdded
+                    Text(count == 1 ? "1 new item selected" : "\(count) new items selected")
+                        .accessibilityIdentifier("selectedGearCount")
+                }
                 ForEach(Self.notes(for: summary, batch: batch), id: \.self) { note in
                     Text(note).font(.footnote).foregroundStyle(.secondary)
                 }
@@ -187,6 +198,11 @@ struct PhotoUsageView: View {
                 Section {
                     ContentUnavailableView("No Photos Read", systemImage: "photo.badge.exclamationmark",
                         description: Text("Nothing in what you chose could be read as a photo."))
+                }
+            } else if addingGear && summary.groups.isEmpty {
+                Section {
+                    ContentUnavailableView("No Gear Identified", systemImage: "camera",
+                        description: Text("Try an original photo from your camera. Edited copies can lose camera and lens details."))
                 }
             }
             groupSection("Cameras", summary.cameras)
@@ -200,7 +216,7 @@ struct PhotoUsageView: View {
                     Text("Adds a reading to each matched body, dated by the photo it came from. A count the body already has is skipped.")
                 }
             }
-            shootSection(summary)
+            if !addingGear { shootSection(summary) }
 
             Section {
                 Button("Choose Other Photos") { importer.cancel() }
@@ -244,15 +260,23 @@ struct PhotoUsageView: View {
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("photoUsageGroup")
-                    Picker("Item", selection: assignment(for: group)) {
-                        Text("None").tag(PhotoUsageAssignment.leftOut)
-                        Text("Add to Inventory").tag(PhotoUsageAssignment.new)
-                        ForEach(choices(for: group)) { item in
-                            Text(item.displayName).tag(PhotoUsageAssignment.item(item.id))
+                    if addingGear && items.isEmpty {
+                        Toggle("Add to Inventory", isOn: Binding(
+                            get: { assignments[group.key] == .new },
+                            set: { assignments[group.key] = $0 ? .new : .leftOut }))
+                            .accessibilityLabel("Add \(group.displayName) to inventory")
+                            .accessibilityIdentifier("includePhotoGearToggle")
+                    } else {
+                        Picker("Item", selection: assignment(for: group)) {
+                            Text("None").tag(PhotoUsageAssignment.leftOut)
+                            Text("Add to Inventory").tag(PhotoUsageAssignment.new)
+                            ForEach(choices(for: group)) { item in
+                                Text(item.displayName).tag(PhotoUsageAssignment.item(item.id))
+                            }
                         }
+                        .accessibilityLabel("Inventory item for \(group.displayName)")
+                        .accessibilityIdentifier("photoUsageItemPicker")
                     }
-                    .accessibilityLabel("Inventory item for \(group.displayName)")
-                    .accessibilityIdentifier("photoUsageItemPicker")
                 }
             }
         }
@@ -312,7 +336,7 @@ struct PhotoUsageView: View {
 
     private func summarize(_ batch: PhotoUsageImporter.Batch) {
         let result = PhotoUsageSummary(samples: batch.samples, candidates: candidates, remembered: matches.load())
-        assignments = PhotoUsageRecorder.initialAssignments(for: result)
+        assignments = PhotoUsageRecorder.initialAssignments(for: result, suggestNewGear: addingGear && items.isEmpty)
         recordsShutterCounts = true
         usesShoot = shoot != nil
         shootTitle = result.firstDate.map { "Photos from \($0.formatted(date: .abbreviated, time: .omitted))" } ?? ""
@@ -338,7 +362,7 @@ struct PhotoUsageView: View {
             return
         }
         HapticFeedbackManager.shared.success()
-        ToastNotificationManager.shared.success("Usage Saved")
+        ToastNotificationManager.shared.success(addingGear ? "Gear Added" : "Usage Saved")
         dismiss()
     }
 

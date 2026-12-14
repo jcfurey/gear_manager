@@ -37,7 +37,7 @@ struct FilmRollsView: View {
                             Button {
                                 editingRoll = roll
                             } label: {
-                                FilmRollRow(roll: roll)
+                                FilmRollRow(roll: roll, showsStatus: false)
                             }
                             .swipeActions(edge: .leading) {
                                 if let next = roll.status.next {
@@ -92,6 +92,8 @@ struct FilmRollsView: View {
 /// A roll: its stock, where it is, and its camera and speed.
 struct FilmRollRow: View {
     let roll: FilmRoll
+    /// The Film Rolls list already groups rolls by status. A shoot mixes statuses.
+    var showsStatus = true
 
     var body: some View {
         HStack(spacing: 12) {
@@ -101,12 +103,19 @@ struct FilmRollRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(roll.displayName).foregroundStyle(Color.primary)
-                Text(detail).font(.caption).foregroundStyle(Color.secondary).lineLimit(2)
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(Color.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Text(roll.status.displayName).font(.caption).foregroundStyle(Color.secondary)
+            if showsStatus {
+                Text(roll.status.displayName).font(.caption).foregroundStyle(Color.secondary)
+                    .accessibilityHidden(true)
+            }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityValue(roll.status.displayName)
     }
 
     private var detail: String {

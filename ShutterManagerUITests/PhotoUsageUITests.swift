@@ -33,8 +33,8 @@ final class PhotoUsageUITests: XCTestCase {
     }
 
     /// Reads the sample batch on the Usage from Photos sheet, which must be showing.
-    private func readSamplePhotos(file: StaticString = #file, line: UInt = #line) {
-        XCTAssertTrue(app.navigationBars["Usage from Photos"].waitForExistence(timeout: 5), "The sheet opens",
+    private func readSamplePhotos(title: String = "Usage from Photos", file: StaticString = #file, line: UInt = #line) {
+        XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5), "The sheet opens",
                       file: file, line: line)
         for identifier in ["photoUsagePhotosButton", "photoUsageFilesButton", "photoUsageFolderButton"] {
             XCTAssertTrue(app.buttons[identifier].firstMatch.waitForExistence(timeout: 5),
@@ -49,6 +49,26 @@ final class PhotoUsageUITests: XCTestCase {
                       "Shots are counted per body", file: file, line: line)
         XCTAssertTrue(element("photoUsageGroup", saying: "X-T5", "1 photo").exists,
                       "A body that isn't in the inventory is still counted", file: file, line: line)
+    }
+
+    @MainActor
+    func testStartAnInventoryFromPhotos() {
+        let shortcut = app.buttons["addGearFromPhotosButton"].firstMatch
+        XCTAssertTrue(app.buttons["emptyAddGearButton"].firstMatch.waitForExistence(timeout: 10))
+        tap(shortcut, toShow: app.navigationBars["Add Gear from Photos"])
+        readSamplePhotos(title: "Add Gear from Photos")
+        XCTAssertTrue(element("selectedGearCount", saying: "4 new items").waitForExistence(timeout: 5))
+
+        let nikon = app.switches.matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@",
+                                                     "includePhotoGearToggle", "Nikon Z6_3")).firstMatch
+        turnOff(nikon, in: app)
+        XCTAssertTrue(element("selectedGearCount", saying: "3 new items").waitForExistence(timeout: 5))
+        tapToClose(app.buttons["savePhotoUsageButton"].firstMatch)
+
+        let camera = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Fujifilm X-T5,")).firstMatch
+        XCTAssertTrue(camera.waitForExistence(timeout: 5), "The selected camera is in the inventory")
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Nikon Z6_3,")).firstMatch.exists)
+        XCTAssertFalse(shortcut.exists, "The shortcut is only on an empty inventory")
     }
 
     @MainActor

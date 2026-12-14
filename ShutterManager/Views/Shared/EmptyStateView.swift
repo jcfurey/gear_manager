@@ -7,29 +7,13 @@
 
 import SwiftUI
 
-/// Empty-state placeholder: icon, title, description, and an optional action button.
+/// Empty-state placeholder with an icon, title and description.
 /// Use the static factories below for the app's predefined empty states.
 struct EmptyStateView: View {
     let icon: String
     let title: String
     let description: String
-    let actionTitle: String?
-    let action: (() -> Void)?
-    
-    init(
-        icon: String,
-        title: String,
-        description: String,
-        actionTitle: String? = nil,
-        action: (() -> Void)? = nil
-    ) {
-        self.icon = icon
-        self.title = title
-        self.description = description
-        self.actionTitle = actionTitle
-        self.action = action
-    }
-    
+
     var body: some View {
         VStack(spacing: 20) {
             // Icon
@@ -51,23 +35,6 @@ struct EmptyStateView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-            
-            // Action Button
-            if let actionTitle = actionTitle, let action = action {
-                Button(action: {
-                    HapticFeedbackManager.shared.buttonTap()
-                    action()
-                }) {
-                    Text(actionTitle)
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 12)
-                        .background(Color.accentColor)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                }
-                .padding(.top, 8)
-            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding()
@@ -80,23 +47,43 @@ extension EmptyStateView {
     
     // MARK: - Inventory Empty States
 
-    static func noGearItems(action: @escaping () -> Void) -> EmptyStateView {
-        EmptyStateView(
-            icon: "camera",
-            title: "No Gear Yet",
-            description: "Add your first camera, lens or accessory to start your inventory.",
-            actionTitle: "Add Gear",
-            action: action
-        )
+    static func noGearItems(addGear: @escaping () -> Void, fromPhotos: @escaping () -> Void) -> some View {
+        ContentUnavailableView {
+            Label("No Gear Yet", systemImage: "camera")
+        } description: {
+            Text("Add an item by hand or find cameras and lenses in photos you’ve taken.")
+        } actions: {
+            VStack(spacing: 12) {
+                Button {
+                    HapticFeedbackManager.shared.buttonTap()
+                    addGear()
+                } label: {
+                    Label("Add Gear", systemImage: "plus")
+                        .foregroundStyle(Color(uiColor: .systemBackground))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("emptyAddGearButton")
+
+                Button {
+                    HapticFeedbackManager.shared.buttonTap()
+                    fromPhotos()
+                } label: {
+                    Label("Add Gear from Photos", systemImage: "photo.stack").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("addGearFromPhotosButton")
+            }
+            .frame(maxWidth: 320)
+            .controlSize(.large)
+        }
     }
 
     static func noMaintenanceRecords() -> EmptyStateView {
         EmptyStateView(
             icon: "wrench.and.screwdriver",
             title: "No Maintenance History",
-            description: "Log sensor cleanings, firmware updates and repairs to keep a service history.",
-            actionTitle: nil,
-            action: nil
+            description: "Log sensor cleanings, firmware updates and repairs to keep a service history."
         )
     }
 
@@ -104,9 +91,7 @@ extension EmptyStateView {
         EmptyStateView(
             icon: "photo.on.rectangle.angled",
             title: "No Photos",
-            description: "Add photos of your gear, its serial number and its condition.",
-            actionTitle: nil,
-            action: nil
+            description: "Add photos of your gear, its serial number and its condition."
         )
     }
 
@@ -116,9 +101,7 @@ extension EmptyStateView {
         EmptyStateView(
             icon: "externaldrive",
             title: "No Backups",
-            description: "Create backups to protect your data and enable easy restoration if needed.",
-            actionTitle: nil,
-            action: nil
+            description: "Create backups to protect your data and enable easy restoration if needed."
         )
     }
     
@@ -128,9 +111,7 @@ extension EmptyStateView {
         EmptyStateView(
             icon: "magnifyingglass",
             title: "No Results Found",
-            description: "No items match '\(searchTerm)'. Try adjusting your search or filters.",
-            actionTitle: nil,
-            action: nil
+            description: "No items match '\(searchTerm)'. Try adjusting your search or filters."
         )
     }
     
@@ -144,9 +125,7 @@ extension EmptyStateView {
         EmptyStateView(
             icon: icon,
             title: title,
-            description: description,
-            actionTitle: nil,
-            action: nil
+            description: description
         )
     }
 }
@@ -154,7 +133,7 @@ extension EmptyStateView {
 // MARK: - Preview
 
 #Preview("No Gear Items") {
-    EmptyStateView.noGearItems { }
+    EmptyStateView.noGearItems(addGear: {}, fromPhotos: {})
 }
 
 #Preview("No Search Results") {
