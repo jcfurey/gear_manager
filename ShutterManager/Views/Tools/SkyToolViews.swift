@@ -183,7 +183,7 @@ struct SunMoonView: View {
         }
 
         Section("Moon") {
-            let elongation = Sky.moonElongation(at: day.interval.start.addingTimeInterval(43_200))
+            let elongation = day.moonElongation
             LabeledContent {
                 Text("\(Int((day.moonIllumination * 100).rounded()))% lit")
             } label: {
@@ -472,10 +472,7 @@ struct NightSkyView: View {
             guard let place else { return }
             let count = Self.nightCount
             let result = await Task.detached(priority: .userInitiated) {
-                (0..<count).map { offset in
-                    NightSky(evening: Date().addingTimeInterval(Double(offset) * 86_400),
-                             observer: place.coordinate, timeZone: place.timeZone)
-                }
+                NightSky.upcoming(from: Date(), count: count, observer: place.coordinate, timeZone: place.timeZone)
             }.value
             guard !Task.isCancelled else { return }
             nights = result

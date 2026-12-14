@@ -177,6 +177,43 @@ struct SkyWindowTests {
         #expect(night.coreVisible.isEmpty)
     }
 
+    @Test func comingNightsCoverEachLocalDateOnceWhenClocksChange() throws {
+        let zone = try #require(TimeZone(identifier: "America/Chicago"))
+        let observer = GeoCoordinate(latitude: 41.88, longitude: -87.63)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        // Adding 24 hours at these times skips March 8 or repeats November 1.
+        for (start, firstNoon) in [
+            (time(2026, 3, 7, 23, 30, utcOffset: -6), time(2026, 3, 7, 12, 0, utcOffset: -6)),
+            (time(2026, 11, 1, 0, 30, utcOffset: -5), time(2026, 11, 1, 12, 0, utcOffset: -6))
+        ] {
+            let nights = NightSky.upcoming(from: start, count: 21, observer: observer, timeZone: zone)
+            #expect(nights.count == 21)
+            for (offset, night) in nights.enumerated() {
+                #expect(night.interval.start == calendar.date(byAdding: .day, value: offset, to: firstNoon))
+                #expect(night.interval.end == calendar.date(byAdding: .day, value: offset + 1, to: firstNoon))
+            }
+        }
+    }
+
+    @Test func moonReadingsUseLocalMidnightAndNoonOnShortAndLongDays() throws {
+        let zone = try #require(TimeZone(identifier: "America/Chicago"))
+        let observer = GeoCoordinate(latitude: 41.88, longitude: -87.63)
+        for (midnight, noon, hours) in [
+            (time(2026, 3, 8, 0, 0, utcOffset: -6), time(2026, 3, 8, 12, 0, utcOffset: -5), 23.0),
+            (time(2026, 11, 1, 0, 0, utcOffset: -5), time(2026, 11, 1, 12, 0, utcOffset: -6), 25.0)
+        ] {
+            let night = NightSky(evening: midnight.addingTimeInterval(-3600), observer: observer, timeZone: zone)
+            #expect(night.interval.duration == hours * 3600)
+            #expect(night.interval.end == noon)
+            #expect(night.moonIllumination == Sky.moonIllumination(at: midnight).fraction)
+            let day = SkyDay(date: midnight, observer: observer, timeZone: zone)
+            #expect(day.interval.duration == hours * 3600)
+            #expect(day.moonIllumination == Sky.moonIllumination(at: noon).fraction)
+            #expect(day.moonElongation == Sky.moonElongation(at: noon))
+        }
+    }
+
     @Test func milkyWayCoreInADarkSouthernSky() {
         // The night of the 2026 March new moon, outside Sydney: the core rises before dawn.
         let observer = GeoCoordinate(latitude: -33.9, longitude: 151.2)

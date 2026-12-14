@@ -176,6 +176,13 @@ enum SkySearch {
 
 // MARK: - A day
 
+private extension Calendar {
+    /// Twelve hours after the start of a day can be 11 am or 1 pm when the clocks change.
+    func localNoon(on day: Date) -> Date {
+        date(bySettingHour: 12, minute: 0, second: 0, of: day) ?? day
+    }
+}
+
 /// Whether a body rises and sets on a day, or stays up or down.
 enum DayVisibility: Equatable, Sendable {
     case risesOrSets, alwaysUp, alwaysDown
@@ -202,15 +209,16 @@ struct SkyDay: Sendable {
     let moonVisibility: DayVisibility
     /// At local noon.
     let moonIllumination: Double
+    let moonElongation: Double
     let moonWaxing: Bool
 
     init(date: Date, observer: GeoCoordinate, timeZone: TimeZone) {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
-        let start = calendar.startOfDay(for: date)
-        let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
-        // Locals, not `self.interval`: the closures below can't capture self before it's set up.
-        let day = DateInterval(start: start, end: end)
+        // Some time zones even skip midnight on a clock change.
+        let day = calendar.dateInterval(of: .day, for: date)
+            ?? DateInterval(start: calendar.startOfDay(for: date), duration: 86_400)
+        let start = day.start
         interval = day
         self.observer = observer
         let sky = Sky(observer: observer)
@@ -255,9 +263,10 @@ struct SkyDay: Sendable {
         } else {
             moonVisibility = .risesOrSets
         }
-        let noon = calendar.date(byAdding: .hour, value: 12, to: start) ?? start
+        let noon = calendar.localNoon(on: date)
         let illumination = Sky.moonIllumination(at: noon)
         moonIllumination = illumination.fraction
+        moonElongation = Sky.moonElongation(at: noon)
         moonWaxing = illumination.waxing
     }
 }
@@ -345,11 +354,23 @@ struct NightSky: Sendable {
     /// The core's highest altitude during moonless darkness, if it's up then.
     let coreBestAltitude: Double?
 
+    /// Start on the selected place's date. Each night ends at the next one's local noon,
+    /// even when the clocks change part-way through the run.
+    static func upcoming(from date: Date, count: Int, observer: GeoCoordinate, timeZone: TimeZone) -> [NightSky] {
+        var evening = date
+        return (0..<max(count, 0)).map { _ in
+            let night = NightSky(evening: evening, observer: observer, timeZone: timeZone)
+            evening = night.interval.end
+            return night
+        }
+    }
+
     init(evening date: Date, observer: GeoCoordinate, timeZone: TimeZone) {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
-        let noon = calendar.date(byAdding: .hour, value: 12, to: calendar.startOfDay(for: date)) ?? date
-        let night = DateInterval(start: noon, duration: 86_400)
+        let noon = calendar.localNoon(on: date)
+        let nextNoon = calendar.date(byAdding: .day, value: 1, to: noon) ?? noon.addingTimeInterval(86_400)
+        let night = DateInterval(start: noon, end: nextNoon)
         interval = night
         let sky = Sky(observer: observer)
         let dark = SkySearch.intervals(in: night) { sky.sun(at: $0).altitude < SunAltitude.astronomicalTwilight }
@@ -362,7 +383,7 @@ struct NightSky: Sendable {
             SkySearch.intervals(in: window) { sky.galacticCenter(at: $0).altitude >= GalacticCenter.usefulAltitude }
         }
         coreVisible = core
-        moonIllumination = Sky.moonIllumination(at: noon.addingTimeInterval(43_200)).fraction
+        moonIllumination = Sky.moonIllumination(at: calendar.startOfDay(for: nextNoon)).fraction
         coreBestAltitude = core.map { window in
             sky.galacticCenter(at: SkySearch.maximum(in: window, step: 900) { sky.galacticCenter(at: $0).altitude }).altitude
         }.max()
